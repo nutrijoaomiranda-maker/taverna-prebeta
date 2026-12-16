@@ -484,10 +484,10 @@ function fireFrame(f){const W=16,H=18,c=document.createElement('canvas');c.width
 let FIREF=null,FIRET=null,FIREI=0;
 function fireCanvas(){if(!FIREF)FIREF=[0,1,2].map(fireFrame);const c=document.createElement('canvas');c.width=48;c.height=54;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FIREF[0],0,0,48,54);
   if(!FIRET)FIRET=setInterval(()=>{FIREI++;document.querySelectorAll('.fogo canvas').forEach(cv=>{const k=cv.getContext('2d');k.imageSmoothingEnabled=false;k.clearRect(0,0,48,54);k.drawImage(FIREF[FIREI%3],0,0,48,54)})},220);return c}
-const STRIP={guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']};
+const STRIP=(parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.strip({guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']}):{guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']};
 function faixa(k,n){const fx=document.getElementById('faixa');if(!fx)return;const [a,b,d,r,col]=STRIP[k];const sem=k==='feiticeiro';
   fx.innerHTML=`<span class="nm" style="color:${col}">${n}</span><div class="fxbar"><i style="width:${Math.round(a/b*100)}%"></i><b>${a}/${b} XP</b></div><div class="dias"><span>${d}</span> ${sem?(d>1?'semanas seguidas':'semana seguida'):'dias seguidos'}<small>recorde ${r}</small></div>`}
-$('fogo').insertBefore(fireCanvas(),$('fogo').firstChild);$('fogo').onclick=()=>showTip('Fogueira acesa: 12 dias seguidos. Vale para todas as classes: cumpriu qualquer uma no dia, ela fica acesa.');
+$('fogo').insertBefore(fireCanvas(),$('fogo').firstChild);$('fogo').onclick=()=>showTip('Fogueira acesa: '+((parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.fogo():12)+' dias seguidos. Vale para todas as classes: cumpriu qualquer uma no dia, ela fica acesa.');
 const TABI={heroi:'visored-helm',pecas:'open-chest',taverna:'beer-stein',grimorio:'quill-ink',trofeus:'trophy-cup'};
 document.querySelectorAll('nav button').forEach(b=>{const a=b.classList.contains('act');const w=document.createElement('div');w.className='fr';w.style.padding='1px 8px';w.style.lineHeight='0';
   dress(w,a?'red':'slot');w.style.background=a?'#6a1e10':'#1c1510';w.style.backgroundClip='padding-box';w.appendChild(cv(navIcon(b.dataset.tab,a)));b.prepend(w);
@@ -530,12 +530,12 @@ function build(){
   I.appendChild(g);
   // constância da classe (sem fogo: a Fogueira é uma só, lá em cima)
   const W=CUR.weeks,met=i=>i<2?'bronze':i<5?'prata':'ouro',lb=n=>W?n+' sem.':fogLbl(n);
-  const segItems=thr.slice(0,nFog).map((n,i)=>({ic:'seg',m:met(i),sh:lb(n),n:W?`${n} semanas seguidas`:`${fogLbl(n)} seguidos`,d:W?`${n} semanas seguidas batendo a meta de flechas do ${CUR.n}.`:`${fogLbl(n)} seguidos cumprindo o ${CUR.n}.`,got:DATES[i]||'—',nw:i===nFog-1}));
+  const segItems=thr.slice(0,nFog).map((n,i)=>({ic:'seg',m:met(i),sh:lb(n),n:W?`${n} semanas seguidas`:`${fogLbl(n)} seguidos`,d:W?`${n} semanas seguidas batendo a meta de flechas do ${CUR.n}.`:`${fogLbl(n)} seguidos cumprindo o ${CUR.n}.`,got:(CUR.dSeg?CUR.dSeg[i]:DATES[i])||'—',nw:i===nFog-1}));
   const ns=thr[nFog];
   I.appendChild(plq(W?'Semanas seguidas':'Dias seguidos'));
   I.appendChild(shelf(segItems,5,ns?()=>itemBox({ic:'seg',m:met(nFog)},{next:1,txt:lb(ns)}):null)).classList.add('cups');
-  const tt=W?TOTW:TOT,nT=Math.min(tt.length,nFog+1);
-  const totItems=tt.slice(0,nT).map((n,i)=>({ic:'tot',m:met(i),sh:lb(n),n:W?`${n} semanas no total`:`${fogLbl(n)} no total`,d:W?`${n} semanas batendo a meta de flechas, somando todas.`:`${fogLbl(n)} cumprindo o ${CUR.n}, somando todos, mesmo com pausas.`,got:DATES[i]||'—',nw:i===nT-1}));
+  const tt=W?TOTW:TOT,nT=CUR.nTot!=null?Math.min(tt.length,CUR.nTot):Math.min(tt.length,nFog+1);
+  const totItems=tt.slice(0,nT).map((n,i)=>({ic:'tot',m:met(i),sh:lb(n),n:W?`${n} semanas no total`:`${fogLbl(n)} no total`,d:W?`${n} semanas batendo a meta de flechas, somando todas.`:`${fogLbl(n)} cumprindo o ${CUR.n}, somando todos, mesmo com pausas.`,got:(CUR.dTot?CUR.dTot[i]:DATES[i])||'—',nw:i===nT-1}));
   const nt=tt[nT];
   I.appendChild(plq(W?'Semanas no total':'Dias no total'));
   I.appendChild(shelf(totItems,5,nt?()=>itemBox({ic:'tot',m:met(nT)},{next:1,txt:lb(nt)}):null)).classList.add('cups');

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Protótipo clicável</title>
+<title>Taverna</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:#0c0806;overflow:hidden}
 #menu h3{margin:0 0 4px;font:600 17px "Pixelify Sans",monospace;color:#ffde3b;text-shadow:2px 2px 0 #000}
 #menu p{margin:0 0 6px;font:13px/1.3 "Pixelify Sans",monospace;color:#bfb196}
 #menu button{all:unset;cursor:pointer;font:500 15px "Pixelify Sans",monospace;color:#f0e6cc;text-shadow:1px 1px 0 #000;background:linear-gradient(#5a4c3b,#3a3127);border:3px solid #140c06;box-shadow:inset 2px 2px 0 #8a7860;padding:7px 10px}
+#menu .row{display:flex;gap:6px}#menu .row button{flex:1;text-align:center}#menu button[aria-pressed="true"]{color:#ffde3b;box-shadow:inset 2px 2px 0 #8a7860,0 0 0 2px #ffde3b}
 #menu button.fx{background:linear-gradient(#3a2a20,#241a14);color:#a89a7c}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -53,105 +54,301 @@ html,body{margin:0;height:100%;background:#0c0806;overflow:hidden}
 <iframe id="tela" title="Tela do app"></iframe>
 <div id="veu"></div>
 <div id="toast" role="status"></div>
-<button id="mBtn" aria-label="Atalhos do protótipo">⋮</button>
-<div id="menu" role="dialog" aria-modal="true" aria-label="Atalhos do protótipo"><div class="cx">
-  <h3>Atalhos do protótipo</h3>
-  <p>Só para gravar o vídeo. Não faz parte do app.</p>
-  <button data-go="inicio">Recomeçar do início (Criação de Personagem)</button>
-  <button data-go="dia">Pular para o dia a dia (Herói)</button>
-  <button data-go="forja">Ver a Forja e o Level Up</button>
-  <button data-go="druida">Abrir o Druida pela 1ª vez</button>
-  <button class="fx" data-go="fechar">Fechar</button>
-</div></div>
+<button id="mBtn" aria-label="Menu">⋮</button>
+<div id="menu" role="dialog" aria-modal="true" aria-label="Menu"><div class="cx" id="menuCx"></div></div>
+<script src="js/motor.js"></script>
+<script src="js/conjuntos.js"></script>
 <script>
-/* ===== Protótipo clicável: cada tela pronta roda dentro do quadro; aqui só ligamos os botões entre elas ===== */
+/* ===== App do pré-beta: cada tela roda dentro do quadro; aqui ligamos as telas ao motor (MOTOR), que guarda tudo no celular ===== */
 const F=document.getElementById('tela'),VEU=document.getElementById('veu');
 const TELAS={criacao:'telas/criacao/index.html',heroi:'telas/her/index.html',pecas:'telas/pec/index.html',taverna:'telas/tav/index.html',
   grimorio:'telas/gri/index.html',trofeus:'telas/tro/index.html',forja:'telas/forja/index.html',
   pergG:'telas/perg-guerreiro/index.html',pergD:'telas/perg-druida/index.html',jurG:'telas/jur-guerreiro/index.html',jurD:'telas/jur-druida/index.html'};
 const NAV=['heroi','pecas','taverna','grimorio','trofeus'];
-const IDX={guerreiro:0,druida:1};
-function novo(){return {cls:'guerreiro',druida:false,tour:false,forjado:false,
-  heroi:{guerreiro:[1,4],druida:[0,2]},tav:{},xp:0,depoisForja:false}}
-let S=novo(),atual=null,param={};
+const IDX={guerreiro:0,druida:1},COD={guerreiro:'g',druida:'d'},NOME={guerreiro:'Guerreiro',druida:'Druida'};
+const M=MOTOR;let atual=null,param={};
+const S={get cls(){return M.D.cls},set cls(v){M.D.cls=v;M.salva()}};
 
 function toast(t,ms){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2800)}
 function go(nome,p){param=p||{};VEU.classList.add('on');setTimeout(()=>{atual=nome;F.src=TELAS[nome]},260)}
-F.addEventListener('load',()=>{try{liga(atual)}catch(e){console.error('P: erro ao ligar',atual,e)}setTimeout(()=>VEU.classList.remove('on'),120)});
+F.addEventListener('load',()=>{try{liga(atual)}catch(e){console.error('erro ao ligar',atual,e)}setTimeout(()=>VEU.classList.remove('on'),120)});
+
+/* onde a pessoa entra ao abrir o app */
+function inicio(){const D=M.D;
+  if(!D.criado)return go('criacao');
+  if(!D.abertas.guerreiro)return go('pergG');
+  if(param.forja)return;
+  go('heroi')}
+/* virou o dia com o app aberto: volta para o Herói com tudo zerado */
+let diaAberto=M.hoje();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&M.hoje()!==diaAberto){diaAberto=M.hoje();if(M.D.criado&&M.D.abertas.guerreiro)go(atual==='taverna'?'taverna':'heroi')}});
+
+/* --- valores que as telas pedem ao abrir (fogueira, faixa da classe, XP do dia) --- */
+window.PROTO={pronto:true,
+  fogo:()=>M.fogo(),xpHoje:()=>M.xpHoje(),
+  strip(orig){const o=JSON.parse(JSON.stringify(orig));M.CLASSES.forEach(c=>{const p=M.progresso(c);o[c][0]=p.into;o[c][1]=p.need||1;o[c][2]=M.seq(c);o[c][3]=M.recorde(c)});return o}};
 
 /* --- peças comuns a todas as telas --- */
 function css(d,t){const s=d.createElement('style');s.textContent=t;d.head.appendChild(s)}
 const ESCONDE='.teste,.test{display:none!important}#top .bra.pxoff{filter:grayscale(1) brightness(.55)}';
-function brasoes(w,d,ao){ /* 4 classes fora do protótipo ficam apagadas; Guerreiro e Druida funcionam */
-  const marca=()=>d.querySelectorAll('#top .bra').forEach((b,i)=>{b.classList.toggle('pxoff',i>1)});marca();
+function arrumaFogo(d){const n=String(M.fogo()),l=`Fogueira: ${n} dias seguidos, vale para todas as classes`;d.querySelectorAll('.fogo .n').forEach(e=>{if(e.textContent!==n)e.textContent=n});d.querySelectorAll('.fogo').forEach(x=>{if(x.getAttribute('aria-label')!==l)x.setAttribute('aria-label',l)})}
+function brasoes(w,d,ao){
+  const marca=()=>{d.querySelectorAll('#top .bra').forEach((b,i)=>{{const v=i>1||(i===1&&!M.D.abertas.druida);if(b.classList.contains('pxoff')!==v)b.classList.toggle('pxoff',v)}});arrumaFogo(d)};marca();
   new MutationObserver(marca).observe(d.getElementById('top'),{childList:true,subtree:true});
   d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#top .bra');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
     const i=[...d.querySelectorAll('#top .bra')].indexOf(b);
-    if(i>1){toast('Caminho fechado. No app grátis, este toque leva para a tela do plano pago.');return}
-    if(i===1&&!S.druida){go('pergD');return}
+    if(i>1){toast('Neste teste, só o Guerreiro e o Druida estão abertos.');return}
+    if(i===1&&!M.D.abertas.druida){go('pergD');return}
     S.cls=i===0?'guerreiro':'druida';ao(i)},true);}
 function rodape(w,d,aqui){
   d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('nav button');if(!b)return;
     const i=[...b.parentNode.querySelectorAll('button')].indexOf(b);const alvo=NAV[i];e.stopImmediatePropagation();e.preventDefault();
     if(alvo&&alvo!==aqui)go(alvo)},true);}
 function escolhe(d,i){const b=d.querySelectorAll('#top .bra')[i];if(b&&b.onclick)b.onclick()}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Herói ---------- */
+function heroiSet(w,cls,revela){const p=M.progresso(cls);w.XPP=p.into;
+  w.HP.look&&w.HP.look(M.D.sexo||'M',M.D.tom||1);w.HP.set(COD[cls],p.conj,p.got,revela);
+  const d=w.document,f=M.fogo(),a=d.getElementById('fichaFogo'),m=d.getElementById('fichaMiss');if(a)a.textContent=f+(f===1?' dia':' dias');if(m)m.textContent=M.missoes()}
+
+/* ---------- Taverna ---------- */
+const DIAS_NOME=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
+const CHIPS=['Sem tempo','Cansaço','Evento social','Emocional','Faltou organização','Esqueci'];
+const CSS_TAV=`.dr{grid-column:1/-1;display:flex;flex-direction:column;gap:9px;margin-top:2px}
+.dr .it{background:rgba(90,60,25,.1);border:2px solid rgba(90,60,25,.45);padding:6px 8px}
+.dr .ih{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:#2a1a0c;margin-bottom:5px}
+.dr .ih small{font-family:var(--title);font-size:13px;color:#7a4e1a}
+.dr .sg{display:flex;flex-wrap:wrap;gap:5px}
+.dr .sg button,.dr .ct button,.nt button,.ch button{all:unset;cursor:pointer;padding:5px 8px;font-size:14px;color:#2a1a0c;background:#efe0bc;border:2px solid #6b4a2a;line-height:1.15}
+.dr .sg button[aria-pressed="true"],.nt button[aria-pressed="true"],.ch button[aria-pressed="true"]{background:#5a3a1e;color:#ffde3b}
+.dr .ct{display:flex;align-items:center;gap:6px}.dr .ct b{flex:1;text-align:center;font-size:15px;color:#2a1a0c}
+.dr .tot{text-align:center;font-family:var(--title);font-size:15px;color:#5a3a1e}
+.nt{grid-column:1/-1;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.nt button{width:22px;text-align:center;font-family:var(--title)}
+.ch{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}
+.tx{grid-column:1/-1;font:15px Alegreya,serif;padding:6px;border:2px solid #6b4a2a;background:#f6ead0;color:#2a1a0c;width:100%;box-sizing:border-box}
+.cap2{grid-column:1/-1;margin:2px 0 0;font-size:14px;color:#4a3018}
+.sbtn.nd{background:#5a4a3a padding-box}`;
+
+function montaDados(w){const D=w.eval('DATA'),h=M.hoje(),fds=M.fimDeSemana(h),g=M.missaoGuerreiro(h),pd=M.D.plano.druida||{ml:2000};
+  Object.assign(D.guerreiro,{t:'Missão Principal',kind:'std',m:g.m,r:g.r,rx:6,c:M.contrato('guerreiro',h),s:fds?M.prova('guerreiro',h):''});
+  Object.assign(D.druida,{t:'Diário do Druida',kind:'check',m:`Água (${M.fmt(pd.ml)} ml), refeições, frutas e verduras`,c:M.contrato('druida',h),s:fds?M.prova('druida',h):''});
+  return fds}
+function estado(id){const r=M.reg(id);if(!r)return null;if(r.none)return {none:true};return {gold:!!r.gold}}
+
+function ligaTaverna(w,d){css(d,CSS_TAV);const $=id=>d.getElementById(id);
+  const ativas=['guerreiro'].concat(M.D.abertas.druida?['druida']:[]);
+  w.eval(`active=()=>parent.ATIVAS.slice()`);window.ATIVAS=ativas.slice().reverse().sort((a,b)=>a===M.D.cls?-1:b===M.D.cls?1:0);
+  const fds=montaDados(w);w.eval(`weekend=${fds}`);const DONE=w.eval('done');
+  /* recupera o que já foi feito hoje */
+  Object.keys(DONE).forEach(k=>delete DONE[k]);
+  ['guerreiro','druida'].forEach(c=>['_m','_c','_s'].forEach(s=>{const st=estado(c+s);if(st)DONE[c+s]=st}));
+  w.eval(`xpToday=${M.xpHoje()}`);w.buildBoard();
+  const sd=$('signD');if(sd)sd.textContent=DIAS_NOME[M.semana(M.hoje())]+(fds?' · Prova de Fogo no quadro':'');
+  w.updSign=(f=>function(){f();const e=d.getElementById('signD');if(e)e.textContent=DIAS_NOME[M.semana(M.hoje())]+(w.eval('weekend')?' · Prova de Fogo no quadro':'')})(w.updSign);
+  setTimeout(()=>{const c=$('c_'+M.D.cls);c&&c.scrollIntoView({block:'start'})},60);
+
+  /* guarda cada check no celular */
+  const fin=w.finish;
+  w.finish=function(k,xp){const cur=w.eval('cur');if(!cur)return;const {id,kind,k:cls}=cur;fin(k,xp);
+    const st=DONE[id]||{};const D=w.eval('DATA')[cls];
+    const ganho=xp||(kind!=='main'?5:k==='main'?10:(D.rx||6));
+    const r=M.registra(id,{gold:!!st.gold,none:!!st.none,xp:ganho,tipo:k});
+    w.eval(`xpToday=${M.xpHoje()}`);w.updSign();arrumaFogo(d);
+    if(cls==='guerreiro'&&kind==='main'&&M.treinoHoje())setTimeout(()=>notaTreino(w,d,id,r),900);
+    else if(r.novaPeca)setTimeout(()=>forja(cls),1500)};
+
+  /* Druida: o checklist pode ser atualizado ao longo do dia; "Hoje não deu" em toda Missão Principal */
+  const abre=w.openDlg;
+  w.openDlg=function(k,kind){
+    if(k==='druida'&&kind==='main')return dlgDruida(w,d);
+    abre(k,kind);
+    if(kind==='main'&&!DONE[k+'_m'])botaoNaoDeu(w,d,k)};
+}
+function botaoNaoDeu(w,d,cls){const a=d.querySelector('#dlg .acts');if(!a)return;const b=d.createElement('button');b.className='sbtn nd';b.innerHTML='Hoje não deu <small>anotar no Grimório</small>';
+  a.insertBefore(b,a.querySelector('.back'));b.onclick=()=>naoDeu(w,d,cls)}
+function naoDeu(w,d,cls,depois){const $=id=>d.getElementById(id);
+  $('dlg').innerHTML=`<div class="paper"><span class="face" id="dFace"></span><div><p class="who">${NOME[cls]}</p><p class="what">O dia não foi como você queria?</p><p class="txt">Sem julgamento. Anotar ajuda a enxergar o que trava.</p></div>
+  <div class="ch">${CHIPS.map(c=>`<button aria-pressed="false">${c}</button>`).join('')}</div>
+  <textarea class="tx" id="ndT" rows="2" placeholder="Quer escrever algo? (opcional)"></textarea>
+  <div class="acts"><button class="sbtn gold" id="ndOk">Guardar no Grimório</button><button class="back" id="bBack">Voltar ao quadro</button></div></div>`;
+  $('dFace').appendChild(w.big(w.medal(cls,w.eval('CLS')[cls].c,22),3));$('veil').hidden=false;
+  d.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
+  $('bBack').onclick=()=>{w.closeDlg();depois&&depois()};
+  $('ndOk').onclick=()=>{const ch=[...d.querySelectorAll('.ch button[aria-pressed=true]')].map(b=>b.textContent),t=$('ndT').value;
+    if(ch.length||t.trim())M.trava(cls,ch,t);w.closeDlg();w.showTip(ch.length||t.trim()?'Anotado no Grimório. Amanhã é outro dia.':'Tudo bem. Amanhã é outro dia.');depois&&depois()}}
+function notaTreino(w,d,id,r){const $=id=>d.getElementById(id);let nota=null;
+  $('dlg').innerHTML=`<div class="paper"><span class="face" id="dFace"></span><div><p class="who">Guerreiro</p><p class="what">Como foi o treino?</p><p class="txt">0 = só cumpri · 5 = mandei muito bem. A nota nunca tira XP.</p></div>
+  <div class="nt">${[0,1,2,3,4,5].map(n=>`<button data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
+  <p class="cap2" id="ntQ" hidden>O que pesou hoje? (opcional)</p><div class="ch" id="ntC" hidden>${['Cansaço','Dormi mal','Pouco tempo','Desânimo','Outro'].map(c=>`<button aria-pressed="false">${c}</button>`).join('')}</div>
+  <div class="acts"><button class="sbtn gold" id="ntOk" disabled>Guardar</button><button class="back" id="bBack">Pular</button></div></div>`;
+  $('dFace').appendChild(w.big(w.medal('guerreiro',w.eval('CLS').guerreiro.c,22),3));$('veil').hidden=false;
+  const fim=()=>{w.closeDlg();if(r.novaPeca)setTimeout(()=>forja('guerreiro'),700)};
+  d.querySelectorAll('.nt button').forEach(b=>b.onclick=()=>{nota=+b.dataset.n;d.querySelectorAll('.nt button').forEach(o=>o.setAttribute('aria-pressed',o===b));$('ntOk').disabled=false;$('ntQ').hidden=$('ntC').hidden=nota>2});
+  d.querySelectorAll('#ntC button').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
+  $('bBack').onclick=fim;
+  $('ntOk').onclick=()=>{const ch=nota<=2?[...d.querySelectorAll('#ntC button[aria-pressed=true]')].map(b=>b.textContent):[];
+    M.registra(id,Object.assign({},M.reg(id),{nota}));if(ch.length)M.trava('guerreiro',ch,'Nota do treino: '+nota);fim()}}
+function dlgDruida(w,d){const $=id=>d.getElementById(id),id='druida_m',pd=M.D.plano.druida||{ml:2000},meta=pd.ml||2000;
+  const r=M.reg(id)||{};const v={ref:r.ref||null,ml:r.ml||0,fr:r.fr||0,vg:r.vg||0};const antes=r.xp||0;
+  const REF=[['casa','De casa',2],['fora','Fora, com boas escolhas',1],['nao','Nenhum dos dois',0]];
+  const xpOf=()=>{const a=Math.min(4,Math.floor(v.ml/meta*4)),b=(REF.find(x=>x[0]===v.ref)||[0,0,0])[2],c=Math.min(2,v.fr),e=Math.min(2,v.vg);return {a,b,c,e,t:a+b+c+e}};
+  const ref=pd.ref!=null?['café da manhã','almoço','lanche da tarde','jantar'][pd.ref]:null;
+  $('dlg').innerHTML=`<div class="paper"><span class="face" id="dFace"></span><div><p class="who">Druida</p><p class="what">Diário do Druida</p><p class="txt">Marque ao longo do dia. Pode voltar aqui quantas vezes quiser.</p></div>
+  <div class="dr">
+   <div class="it"><div class="ih">Refeições${ref?` <small>foco: ${ref}</small>`:''}<small id="xR"></small></div><div class="sg">${REF.map(([k,l,x])=>`<button data-r="${k}" aria-pressed="${v.ref===k}">${l} · ${x} XP</button>`).join('')}</div></div>
+   <div class="it"><div class="ih">Água<small id="xA"></small></div><div class="ct"><button data-ml="-50" aria-label="Tirar 50 ml">−</button><b id="mlT"></b><button data-ml="50">+50</button><button data-ml="250">+250</button></div></div>
+   <div class="it"><div class="ih">Frutas<small id="xF"></small></div><div class="ct"><button data-f="-1" aria-label="Tirar uma porção">−</button><b id="frT"></b><button data-f="1">+1 porção</button></div></div>
+   <div class="it"><div class="ih">Verduras e legumes<small id="xV"></small></div><div class="ct"><button data-v="-1" aria-label="Tirar uma porção">−</button><b id="vgT"></b><button data-v="1">+1 porção</button></div></div>
+   <p class="tot" id="tot"></p></div>
+  <div class="acts"><button class="sbtn gold" id="bOk">Registrar</button><button class="sbtn nd" id="bNd">O dia não foi como eu queria</button><button class="back" id="bBack">Voltar ao quadro</button></div></div>`;
+  $('dFace').appendChild(w.big(w.medal('druida',w.eval('CLS').druida.c,22),3));$('veil').hidden=false;w.eval(`cur={k:'druida',kind:'main',id:'${id}'}`);const DONE=w.eval('done');
+  const pinta=()=>{const x=xpOf();$('mlT').textContent=`${M.fmt(v.ml)} de ${M.fmt(meta)} ml`;$('frT').textContent=`${v.fr} ${v.fr===1?'porção':'porções'}`;$('vgT').textContent=`${v.vg} ${v.vg===1?'porção':'porções'}`;
+    $('xR').textContent=x.b+' XP';$('xA').textContent=x.a+' XP';$('xF').textContent=x.c+' XP';$('xV').textContent=x.e+' XP';
+    const pc=x.t*10;$('tot').textContent=`${pc}% do dia · ${x.t} de 10 XP${pc>=80?' · dia dourado':pc>=40?' · dia prateado':''}`;
+    d.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===v.ref))};
+  $('dlg').querySelector('.dr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.r)v.ref=v.ref===b.dataset.r?null:b.dataset.r;
+    if(b.dataset.ml)v.ml=Math.max(0,Math.min(meta*2,v.ml+ +b.dataset.ml));
+    if(b.dataset.f)v.fr=Math.max(0,Math.min(6,v.fr+ +b.dataset.f));
+    if(b.dataset.v)v.vg=Math.max(0,Math.min(6,v.vg+ +b.dataset.v));pinta()});
+  pinta();
+  $('bBack').onclick=w.closeDlg;$('bNd').onclick=()=>naoDeu(w,d,'druida');
+  $('bOk').onclick=()=>{const x=xpOf(),pc=x.t*10,gold=pc>=80,none=pc<40;
+    const res=M.registra(id,Object.assign({},v,{xp:x.t,gold,none}));
+    DONE[id]=none?{none:true}:{gold};if(!x.t)delete DONE[id];
+    w.closeDlg();const b=d.querySelector(`[data-id="${id}"]`);if(b){b.innerHTML='';b.appendChild(w.drawMain('druida',DONE[id]||null))}
+    w.eval(`xpToday=${M.xpHoje()}`);w.updSign();arrumaFogo(d);
+    const dx=x.t-antes;if(dx>0){$('dropN').textContent=`+${dx} XP`;$('dropT').textContent=gold?'Dia dourado!':pc>=40?'Dia prateado!':'Registrado!';const dp=$('drop');dp.classList.remove('go');void dp.offsetWidth;dp.classList.add('go')}
+    else w.showTip('Registrado.');
+    if(res.novaPeca)setTimeout(()=>forja('druida'),1500)}}
+
+/* ---------- Forja: peça nova ---------- */
+let forjaCls='guerreiro';
+function forja(cls){forjaCls=cls;go('forja')}
+function ligaForja(w,d){const cls=forjaCls,p=M.progresso(cls),T=cls==='guerreiro'?CG:CD;
+  /* peça que acabou de ser ganha */
+  let n=p.pecas,ci=Math.floor((n-1)/5),pi=(n-1)%5;const C=T[ci];
+  const ordem=[0,1,2,3,4];
+  const PC=w.eval('PIECES');PC.length=0;ordem.forEach(i=>PC.push({n:C.pecas[i],img:'../her/img/'+C.ic+'.webp',xp:C.xp[i],i}));
+  w.slotIcon=function(i){const im=d.createElement('img');im.src=PC[i].img;im.alt='';im.style.objectFit='cover';im.style.objectPosition=(i*25)+'% 50%';return im};
+    const dias=Math.max(1,Math.round(C.xp[pi]/(cls==='guerreiro'?14:9)));const DI=w.eval('DIAS');for(let i=0;i<5;i++)DI[i]=dias;
+  w.eval(`got=${pi}`);w.drawSlots();
+  const lbl=d.getElementById('slbl');if(lbl)lbl.textContent=`Conjunto ${C.n} · ${C.nome} · ${pi} de 5 peças`;
+  w.drawSlots=(f=>function(ch){f(ch);const l=d.getElementById('slbl');if(l)l.textContent=`Conjunto ${C.n} · ${C.nome} · ${w.eval('got')} de 5 peças`})(w.drawSlots);
+  const lti=d.getElementById('lti'),lcj=d.getElementById('lcj');if(lti)lti.textContent=C.nome;if(lcj)lcj.textContent=`Conjunto ${C.n} de 11 completo`;
+  const sx=M.D.sexo||'M';
+  w.levelUp=(f=>function(){f();const cr=d.getElementById('lcrest');const im=cr&&cr.querySelector('img');if(im){im.src=`../her/img/${C.img}_${sx}_A.webp`;im.alt='Herói com o conjunto '+C.nome}})(w.levelUp);
+  d.getElementById('lok').onclick=()=>{w.eval('cancelAnimationFrame(LR)');M.D.forjadas[cls]=n;M.salva();S.cls=cls;go('heroi',{revela:true})};
+  /* sem level up: a peça voa para o espaço e volta ao Herói */
+  const pg=d.getElementById('pega'),orig=pg.onclick;pg.onclick=e=>{orig.call(pg,e);if(pi<4)setTimeout(()=>{M.D.forjadas[cls]=n;M.salva();S.cls=cls;go('heroi',{revela:false})},1900)};
+  setTimeout(()=>w.startForge(),700)}
+
+/* ---------- Grimório ---------- */
+function ligaGrimorio(w,d){const C=w.eval('C'),days=w.eval('days'),rows=w.eval('rows');
+  const planoG=()=>{const p=M.D.plano.guerreiro||{};const dias=(p.dias||[]).map(i=>M.DIASEM[i]).join(' · ')||'—';
+    const desc=p.desc==='passos'?`${M.fmt(p.passos)} passos`:p.desc==='along'?'15 min de alongamento':p.desc==='cami'?'caminhada leve de 20 min':(p.descTxt||'—');
+    const res=p.res?p.res+' minutos de atividade':(p.resTxt||'—');
+    return `<p class="drop">Teus dias de batalha são escolhidos por ti. Nos outros, a meta é andar.</p><h2>Dias de treino</h2>${days(p.dias||[])}
+    ${rows([['Dias de treino',dias],['Nos dias de descanso',desc],['No dia apertado (Resistência)',res]])}<p class="cap">Os checks do dia ficam no quadro da Taverna.</p>`};
+  const planoD=()=>{const p=M.D.plano.druida||{};const ref=p.ref!=null?['Café da manhã','Almoço','Lanche da tarde','Jantar'][p.ref]:'—';
+    return `<p class="drop">Comer bem é um pouco de cada coisa, ao longo do dia. Cada check firma a raiz.</p>
+    ${rows([['Meta de água',M.fmt(p.ml||2000)+' ml por dia'],['Refeição mais difícil',ref],['Checklist do dia','refeições, água, frutas, verduras']])}<p class="cap">Os checks do dia ficam no quadro da Taverna.</p>`};
+  const travasDe=cls=>{const lim=M.soma(M.hoje(),-30),t=M.D.travas.filter(x=>x.cls===cls&&x.d>lim),cnt={};
+    t.forEach(x=>x.chips.forEach(c=>cnt[c]=(cnt[c]||0)+1));
+    const arr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);return {arr:arr.length?arr:[['Nada anotado ainda',0]],notas:t.filter(x=>x.txt).slice(-6).reverse().map(x=>[M.curta(x.d),esc(x.txt)])}};
+  const resumoDe=cls=>()=>{const h=M.hoje();let feitos7=0,our=0,prat=0;for(let i=0;i<7;i++){const k=M.soma(h,-i);if(M.cumpriu(cls,k)){feitos7++;const r=M.reg(cls+'_m',k);r.gold?our++:prat++}}
+    let f30=0;for(let i=0;i<30;i++)if(M.cumpriu(cls,M.soma(h,-i)))f30++;
+    const notas=cls==='guerreiro'?Object.keys(M.D.dias).map(k=>M.reg('guerreiro_m',k)).filter(r=>r&&r.nota!=null).map(r=>r.nota):[];
+    const media=notas.length?(notas.reduce((a,b)=>a+b,0)/notas.length).toFixed(1).replace('.',','):null;
+    return `<h2>Os seus últimos dias</h2><div class="mirror"><p>Nos últimos 7 dias você cumpriu <b>${feitos7} de 7</b> (${our} dourados, ${prat} prateados).</p><p>Nos últimos 30 dias: <b>${f30} dias</b>.</p>
+    <p>Dias seguidos agora: <b>${M.seq(cls)}</b> · recorde: <b>${M.recorde(cls)}</b> · total: <b>${M.total(cls)}</b>.</p>${media?`<p>Nota média dos treinos: <b>${media}</b> (${notas.length} ${notas.length>1?'treinos':'treino'}).</p>`:''}</div>
+    <p class="cap">O Resumo cresce conforme você registra. Em poucas semanas ele começa a mostrar padrões.</p>`};
+  const g=C.find(c=>c.k==='guerreiro'),dr=C.find(c=>c.k==='druida');
+  const tg=travasDe('guerreiro'),td=travasDe('druida');
+  Object.assign(g,{plano:planoG,travas:tg.arr,notas:tg.notas,resumo:resumoDe('guerreiro'),radar:null});
+  Object.assign(dr,{plano:planoD,travas:td.arr,notas:td.notas,resumo:resumoDe('druida'),radar:null});
+  d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.edit');if(!b)return;e.stopImmediatePropagation();
+    const cls=C[w.eval('cur')].k;go(cls==='druida'?'jurD':'jurG',{volta:'grimorio'})},true);
+  w.render()}
+
+/* ---------- Troféus ---------- */
+function ligaTrofeus(w,d){const FOG=w.eval('FOG'),TOT=w.eval('TOT');
+  w.eval('C').forEach(c=>{const cls={Guerreiro:'guerreiro',Druida:'druida'}[c.n];if(!cls)return;
+    const rec=M.recorde(cls),tot=M.total(cls),p=M.progresso(cls);
+    const nF=FOG.filter(x=>rec>=x).length,nT=TOT.filter(x=>tot>=x).length;
+    c.sets=[Math.floor(p.pecas/5),Math.floor(p.pecas/5)];c.fog=[nF,nF];c.mk=[0,0];c.nTot=nT;
+    c.dSeg=M.datasMarco(cls,FOG,'seg').map(k=>k?M.curta(k).split(', ')[1]:null);c.dTot=M.datasMarco(cls,TOT,'tot').map(k=>k?M.curta(k).split(', ')[1]:null)});
+  w.eval(`mode='ini'`);}
+
+/* ---------- Peças ---------- */
+function ligaPecas(w,d){
+  w.eval('C').forEach(c=>{if(!(c.k in COD))return;const p=M.progresso(c.k),T=c.k==='guerreiro'?CG:CD,cj=T[p.conj];
+    c.got=p.got;c.xp=p.into;c.lv=p.conj+1;c.t=cj.nome;c.W=cj.xp.slice();c.p=c.p.map((x,i)=>[cj.pecas[i],x[1]]);
+    if(!c.setsOrig)c.setsOrig=c.sets.slice();c.sets=c.setsOrig.slice(p.conj).concat(c.setsOrig.slice(0,p.conj))});
+  w.render=(f=>function(){const c=w.eval('C[cur]');if(c.W){w.eval(`W=${JSON.stringify(c.W)};WT=${c.W.reduce((a,b)=>a+b,0)}`)}f();arrumaFogo(d)})(w.render)}
 
 function liga(nome){const w=F.contentWindow,d=F.contentDocument;css(d,ESCONDE);
-  w.alert=()=>{};
+  w.alert=()=>{};arrumaFogo(d);
   switch(nome){
   case 'criacao':
-    /* a peneira sempre sugere Guerreiro e Druida, as duas classes montadas no protótipo */
+    /* a peneira sempre sugere Guerreiro e Druida, as duas classes abertas no pré-beta */
     w.eval(`sieve=(o=>()=>{const s=o();s.top=['guerreiro','druida'];return s})(sieve)`);
     d.getElementById('ok').onclick=()=>{const sel=w.eval('SEL.slice().sort().join()');
-      if(sel!=='druida,guerreiro'){w.eval(`say('Neste protótipo, só os caminhos do <b>Guerreiro</b> e do <b>Druida</b> estão prontos. Escolha esses dois.')`);return}
-      w.eval(`say('Então está decidido: <b>Guerreiro</b> e <b>Druida</b>. Vamos ver o seu herói.')`);S.cls='guerreiro';setTimeout(()=>go('heroi',{tour:true}),1400)};
+      if(sel!=='druida,guerreiro'){w.eval(`say('Nesta versão de teste, só os caminhos do <b>Guerreiro</b> e do <b>Druida</b> estão abertos. Escolha esses dois.')`);return}
+      w.eval(`say('Então está decidido: <b>Guerreiro</b> e <b>Druida</b>. Vamos ver o seu herói.')`);
+      M.D.criado=M.hoje();M.D.inicio=M.D.inicio||M.hoje();S.cls='guerreiro';M.salva();setTimeout(()=>go('heroi',{tour:true}),1400)};
     break;
   case 'heroi':{
-    const h=S.heroi[S.cls];w.HP.set(S.cls==='guerreiro'?'g':'d',h[0],h[1],param.revela);
-    brasoes(w,d,i=>{const k=S.cls,h=S.heroi[k];w.HP.set(k==='guerreiro'?'g':'d',h[0],h[1])});
+    heroiSet(w,S.cls,param.revela);
+    brasoes(w,d,i=>heroiSet(w,S.cls));
     rodape(w,d,'heroi');
-    if(param.tour&&!S.tour){S.tour=true;setTimeout(()=>{d.getElementById('bTour').click();
-      const T=d.getElementById('tour');new MutationObserver(()=>{if(!T.classList.contains('on')&&atual==='heroi')go('pergG')}).observe(T,{attributes:true,attributeFilter:['class']})},900)}
+    if(param.tour&&!M.D.tour){M.D.tour=true;M.salva();setTimeout(()=>{d.getElementById('bTour').click();
+      const T=d.getElementById('tour');new MutationObserver(()=>{if(!T.classList.contains('on')&&atual==='heroi'&&!M.D.abertas.guerreiro)go('pergG')}).observe(T,{attributes:true,attributeFilter:['class']})},900)}
+    else if(!M.D.abertas.guerreiro)setTimeout(()=>go('pergG'),600);
     break;}
   case 'pergG': case 'pergD':{
     const px=d.getElementById('px'),orig=px.onclick;
     px.onclick=e=>{if(w.eval('pag<PAGS.length-1'))orig.call(px,e);else{try{w.SFX&&w.SFX.abre()}catch(_){};go(nome==='pergG'?'jurG':'jurD')}};
     break;}
-  case 'jurG': case 'jurD':
+  case 'jurG': case 'jurD':{
+    const cls=nome==='jurD'?'druida':'guerreiro',volta=param.volta;
     d.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pronto')){e.stopImmediatePropagation();e.preventDefault();
-      if(nome==='jurD'){S.druida=true;S.cls='druida'}else S.cls='guerreiro';go('heroi')}},true);
-    break;
+      const st=JSON.parse(JSON.stringify(w.eval('st')));delete st.agua;M.D.plano[cls]=st;M.D.abertas[cls]=true;S.cls=cls;M.salva();
+      go(volta||'heroi')}},true);
+    break;}
   case 'taverna':
-    w.eval(`nCls=2;weekend=false;Object.assign(done,parent.PROTO.S.tav);xpToday=parent.PROTO.S.xp;buildBoard();updSign();
-      if(typeof renderLoot==='function')renderLoot();if(typeof updTest==='function')updTest();
-      finish=(f=>function(k,xp){const id=cur&&cur.id;f(k,xp);parent.PROTO.feito(id,done[id],xpToday)})(finish);`);
+    ligaTaverna(w,d);
     brasoes(w,d,i=>{const c=d.getElementById('c_'+(i===0?'guerreiro':'druida'));c&&c.scrollIntoView({behavior:'smooth',block:'start'})});
     rodape(w,d,'taverna');
     break;
-  case 'pecas': case 'grimorio': case 'trofeus':
-    brasoes(w,d,i=>escolhe(d,i));escolhe(d,IDX[S.cls]);
-    rodape(w,d,nome);
-    break;
+  case 'pecas':
+    ligaPecas(w,d);brasoes(w,d,i=>escolhe(d,i));escolhe(d,IDX[S.cls]);rodape(w,d,nome);break;
+  case 'grimorio':
+    brasoes(w,d,i=>escolhe(d,i));ligaGrimorio(w,d);escolhe(d,IDX[S.cls]);rodape(w,d,nome);break;
+  case 'trofeus':
+    ligaTrofeus(w,d);brasoes(w,d,i=>escolhe(d,i));escolhe(d,IDX[S.cls]);rodape(w,d,nome);break;
   case 'forja':
-    w.eval(`got=4;drawSlots();$('lok').onclick=()=>{cancelAnimationFrame(LR);parent.PROTO.fimForja()}`);
-    setTimeout(()=>w.eval('startForge()'),700);
-    break;
+    ligaForja(w,d);break;
   }
 }
-window.PROTO={get S(){return S},
-  feito(id,st,xp){S.tav[id]=st;S.xp=xp;
-    if(id==='guerreiro_m'&&st&&st.gold&&!S.forjado){S.forjado=true;setTimeout(()=>go('forja'),1700)}},
-  fimForja(){S.heroi.guerreiro=[1,5];S.cls='guerreiro';go('heroi',{revela:true})}};
 
-/* atalhos (para gravar) */
-const M=document.getElementById('menu');
-document.getElementById('mBtn').onclick=()=>M.classList.add('on');
-M.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===M){M.classList.remove('on');return}if(!b)return;M.classList.remove('on');
+/* ---------- menu (⋮): aparência do herói e apagar o progresso ---------- */
+const MN=document.getElementById('menu'),MC=document.getElementById('menuCx');
+function menu(){const D=M.D,sx=D.sexo||'M',tm=D.tom||1;
+  MC.innerHTML=`<h3>Menu</h3><p>Aparência do herói</p>
+  <div class="row"><button data-sx="M" aria-pressed="${sx==='M'}">Homem</button><button data-sx="F" aria-pressed="${sx==='F'}">Mulher</button></div>
+  <p>Tom de pele</p><div class="row">${[1,2,3].map(t=>`<button data-tm="${t}" aria-pressed="${tm===t}">${t}</button>`).join('')}</div>
+  <p style="margin-top:8px">Versão de teste · tudo fica salvo neste celular.</p>
+  <button data-go="apagar" class="fx">Apagar meu progresso</button><button data-go="fechar">Fechar</button>`;MN.classList.add('on')}
+document.getElementById('mBtn').onclick=menu;
+MN.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===MN){MN.classList.remove('on');return}if(!b)return;
+  if(b.dataset.sx||b.dataset.tm){if(b.dataset.sx)M.D.sexo=b.dataset.sx;if(b.dataset.tm)M.D.tom=+b.dataset.tm;M.salva();menu();if(atual==='heroi'){try{heroiSet(F.contentWindow,S.cls)}catch(_){}}return}
   const k=b.dataset.go;
-  if(k==='inicio'){S=novo();go('criacao')}
-  else if(k==='dia'){S.tour=true;go('heroi')}
-  else if(k==='forja'){S.heroi.guerreiro=[1,4];S.forjado=true;go('forja')}
-  else if(k==='druida'){S.druida=false;S.tour=true;go('pergD')}});
+  if(k==='apagar'){b.dataset.go='apagar2';b.textContent='Toque de novo para apagar TUDO';return}
+  if(k==='apagar2'){M.reset();MN.classList.remove('on');param={};go('criacao');return}
+  MN.classList.remove('on')});
+
 /* ===== Porta de entrada: o app só abre instalado na tela inicial ===== */
 function instalado(){return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}
 const UA=navigator.userAgent||'';
@@ -179,6 +376,6 @@ function porta(){let h=TOPO;
   portaMsg(h);
   const b=document.getElementById('bInst');if(b)b.onclick=async()=>{if(!pedido)return;pedido.prompt();const r=await pedido.userChoice;pedido=null;if(r.outcome!=='accepted')porta()}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(instalado()||/[?&]web=1/.test(location.search))go('criacao');else porta();
+if(instalado()||/[?&]web=1/.test(location.search))inicio();else porta();
 </script>
 </body></html>

@@ -553,7 +553,7 @@ function fireFrame(f){const W=16,H=18,c=document.createElement('canvas');c.width
 let FIREF=null,FIRET=null,FIREI=0;
 function fireCanvas(){if(!FIREF)FIREF=[0,1,2].map(fireFrame);const c=document.createElement('canvas');c.width=48;c.height=54;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FIREF[0],0,0,48,54);
   if(!FIRET)FIRET=setInterval(()=>{FIREI++;document.querySelectorAll('.fogo canvas').forEach(cv=>{const k=cv.getContext('2d');k.imageSmoothingEnabled=false;k.clearRect(0,0,48,54);k.drawImage(FIREF[FIREI%3],0,0,48,54)})},220);return c}
-const STRIP={guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']};
+const STRIP=(parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.strip({guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']}):{guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']};
 function faixa(k,n){const fx=document.getElementById('faixa');if(!fx)return;const [a,b,d,r,col]=STRIP[k];const sem=k==='feiticeiro';
   fx.innerHTML=`<span class="nm" style="color:${col}">${n}</span><div class="fxbar"><i style="width:${Math.round(a/b*100)}%"></i><b>${a}/${b} XP</b></div><div class="dias"><span>${d}</span> ${sem?(d>1?'semanas seguidas':'semana seguida'):'dias seguidos'}<small>recorde ${r}</small></div>`}
 function shellTop(el,{sel=-1,off=[],onPick,fire=12,xp=0,tip}){
@@ -613,7 +613,7 @@ function hyd(root){root.querySelectorAll('.pm').forEach(e=>{if(e.firstChild)retu
   else{e.appendChild(big(ghost(pieceSpr(k,'bronze')),2));const b=big(lockSp(),2);b.className='bd lk';e.appendChild(b)}})}
 function tipx(t){const e=$('tipx');e.textContent=t;e.hidden=false;clearTimeout(tipx.t);tipx.t=setTimeout(()=>e.hidden=true,2200)}
 /* peso de cada peça (XP) na ordem: pernas, peitoral, cabeça, acessório, arma */
-const W=[65,80,50,50,100],WT=345;
+let W=[65,80,50,50,100],WT=345;
 const C=[
   {k:'guerreiro',n:'Guerreiro',c:'#a8332b',t:'Recruta',lv:2,got:1,xp:52,
     sets:['Pano · Recruta','Couro · Escudeiro','Bronze · Soldado','Ferro · Combatente','Aço · Guerreiro','Ferro Negro · Veterano','Mithril · Cavaleiro','Adamantium · Campeão','Rúnica · Senhor da Guerra','Dragão · Matador de Dragões','Lendária · Herói Lendário'],
@@ -647,7 +647,7 @@ function pieceMedOld(key,st,frac){
 }
 function render(){
   const c=C[cur];
-  shellTop($('top'),{sel:cur,fire:12,xp:25,onPick:(k,o,i)=>{cur=i;render();$('room').scrollTop=0},tip:o=>tipx(o==='fire'?'Fogueira acesa: 12 dias seguidos. Vale para todas as classes: cumpriu qualquer uma no dia, ela fica acesa.':'25 XP hoje')});
+  shellTop($('top'),{sel:cur,fire:((parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.fogo():12),xp:((parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.xpHoje():25),onPick:(k,o,i)=>{cur=i;render();$('room').scrollTop=0},tip:o=>tipx(o==='fire'?'Fogueira acesa: '+((parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.fogo():12)+' dias seguidos. Vale para todas as classes: cumpriu qualquer uma no dia, ela fica acesa.':(((parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.xpHoje():25)+' XP hoje'))});
   $('ttl').textContent=`Arsenal do ${c.n}`;$('sub').textContent=`${c.t} · nível ${c.lv}`;
   const [setMat]=c.sets[0].split(' · ');$('setname').innerHTML=`Conjunto de ${setMat}<span>5 peças · ganhou as 5, novo título</span>`;
   const need=W[c.got];

@@ -381,7 +381,7 @@ function fireFrame(f){const W=16,H=18,c=document.createElement('canvas');c.width
 let FIREF=null,FIRET=null,FIREI=0;
 function fireCanvas(){if(!FIREF)FIREF=[0,1,2].map(fireFrame);const c=document.createElement('canvas');c.width=48;c.height=54;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FIREF[0],0,0,48,54);
   if(!FIRET)FIRET=setInterval(()=>{FIREI++;document.querySelectorAll('.fogo canvas').forEach(cv=>{const k=cv.getContext('2d');k.imageSmoothingEnabled=false;k.clearRect(0,0,48,54);k.drawImage(FIREF[FIREI%3],0,0,48,54)})},220);return c}
-const STRIP={guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']};
+const STRIP=(parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.strip({guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']}):{guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']};
 function faixa(k,n){const fx=document.getElementById('faixa');if(!fx)return;const [a,b,d,r,col]=STRIP[k];const sem=k==='feiticeiro';
   fx.innerHTML=`<span class="nm" style="color:${col}">${n}</span><div class="fxbar"><i style="width:${Math.round(a/b*100)}%"></i><b>${a}/${b} XP</b></div><div class="dias"><span>${d}</span> ${sem?(d>1?'semanas seguidas':'semana seguida'):'dias seguidos'}<small>recorde ${r}</small></div>`}
 function shellTop(el,{sel=-1,off=[],onPick,fire=12,xp=0,tip}){

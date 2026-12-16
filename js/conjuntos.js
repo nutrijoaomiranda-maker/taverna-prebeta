@@ -1,0 +1,26 @@
+/* conjuntos do Guerreiro e do Druida (copiados da tela do Herói) */
+window.CG=[
+ {n:1,nome:'Recruta',ic:'r1',img:'recruta',xp:[65,80,50,50,100],
+  pecas:['Calças de lã e botas','Túnica acolchoada com capinha','Capuz de pano cru','Escudo de tábuas','Espada de bronze enferrujada']},
+ {n:2,nome:'Escudeiro',ic:'r2',img:'escudeiro',xp:[87,107,67,67,133],
+  pecas:['Calças e botas de couro','Gibão de couro com fivelas','Capuz de couro','Broquel de couro','Gládio de ferro']},
+ {n:3,nome:'Soldado',ic:'r3',img:'soldado',xp:[108,133,83,83,167],
+  pecas:['Calças acolchoadas e grevas de bronze','Couraça de bronze com saiote de lâminas','Elmo de bronze','Escudo redondo vermelho e bronze','Espada de folha de bronze']},
+ {n:4,nome:'Combatente',ic:'r4',img:'combatente',xp:[130,160,100,100,200],
+  pecas:['Grevas e joelheiras de ferro','Peitoral de ferro com faldas','Elmo de ferro','Escudo de ferro em ponta','Espada longa de ferro']},
+ {n:5,nome:'Guerreiro',ic:'r5',img:'guerreiro',xp:[152,187,117,117,233],
+  pecas:['Pernas de aço','Armadura de aço com sobreveste','Elmo fechado de aço','Escudo nobre da espada','Espada de aço e latão']},
+ {n:6,nome:'Veterano',ic:'r6',img:'veterano',xp:[173,213,133,133,267],
+  pecas:['Pernas de ferro negro','Armadura de ferro negro com sobreveste','Elmo de ferro negro com crina','Escudo carmesim e negro','Cimitarra de ferro negro']},
+ {n:7,nome:'Cavaleiro',ic:'r7',img:'cavaleiro',xp:[195,240,150,150,300],
+  pecas:['Pernas de mithril','Armadura de mithril com sobreveste','Elmo de mithril com crina','Escudo alado de mithril','Cimitarra de mithril']},
+ {n:8,nome:'Campeão',ic:'r8',img:'campeao',xp:[217,267,167,167,333],
+  pecas:['Pernas de adamantium','Armadura de adamantium com capa','Elmo de adamantium com crina longa','Escudo do leão','Espada do campeão']},
+ {n:9,nome:'Senhor da Guerra',ic:'r9',img:'senhor',xp:[238,293,183,183,367],
+  pecas:['Pernas rúnicas','Armadura rúnica com capa e pele','Elmo rúnico de olhos em brasa','Escudo da coroa de fogo','Espada rúnica']},
+ {n:10,nome:'Matador de Dragões',ic:'r10',img:'matador',xp:[260,320,200,200,400],
+  pecas:['Pernas de escamas de dragão','Armadura de escamas com asas de dragão','Elmo de dragão com chifre','Escudo da cabeça de dragão','Espada da presa de dragão']},
+ {n:11,nome:'Herói Lendário',ic:'r11',img:'lendario',xp:[280,345,215,215,430],
+  pecas:['Pernas lendárias','Armadura da fênix com capa real','Elmo coroado','Escudo da fênix','Espada lendária']},
+];
+window.CD=[{"n": 1, "nome": "Broto", "ic": "id1", "img": "d1", "xp": [65, 80, 50, 50, 100], "pecas": ["Calças e botas · Broto", "Túnica e manto · Broto", "Capuz · Broto", "Foice de sílex", "Cajado · Broto"]}, {"n": 2, "nome": "Coletor de Ervas", "ic": "id2", "img": "d2", "xp": [87, 107, 67, 67, 133], "pecas": ["Calças e botas · Coletor de Ervas", "Túnica e manto · Coletor de Ervas", "Capuz · Coletor de Ervas", "Foice de sílex polido", "Cajado · Coletor de Ervas"]}, {"n": 3, "nome": "Aprendiz do Bosque", "ic": "id3", "img": "d3", "xp": [108, 133, 83, 83, 167], "pecas": ["Calças e botas · Aprendiz do Bosque", "Túnica e manto · Aprendiz do Bosque", "Capuz · Aprendiz do Bosque", "Foice de osso", "Cajado · Aprendiz do Bosque"]}, {"n": 4, "nome": "Guardião do Carvalho", "ic": "id4", "img": "d4", "xp": [130, 160, 100, 100, 200], "pecas": ["Calças e botas · Guardião do Carvalho", "Túnica e manto · Guardião do Carvalho", "Capuz · Guardião do Carvalho", "Foice de bronze", "Cajado · Guardião do Carvalho"]}, {"n": 5, "nome": "Druida", "ic": "id5", "img": "d5", "xp": [152, 187, 117, 117, 233], "pecas": ["Calças e botas · Druida", "Túnica e manto · Druida", "Capuz e máscara · Druida", "Foice de pedra", "Cajado · Druida"]}, {"n": 6, "nome": "Moldador da Terra", "ic": "id6", "img": "d6", "xp": [173, 213, 133, 133, 267], "pecas": ["Calças e botas · Moldador da Terra", "Túnica e manto · Moldador da Terra", "Capuz e máscara · Moldador da Terra", "Foice de cristal", "Cajado · Moldador da Terra"]}, {"n": 7, "nome": "Curandeiro da Natureza", "ic": "id7", "img": "d7", "xp": [195, 240, 150, 150, 300], "pecas": ["Calças e botas · Curandeiro da Natureza", "Túnica e manto · Curandeiro da Natureza", "Capuz e máscara · Curandeiro da Natureza", "Foice de âmbar", "Cajado · Curandeiro da Natureza"]}, {"n": 8, "nome": "Druida Lunar", "ic": "id8", "img": "d8", "xp": [217, 267, 167, 167, 333], "pecas": ["Calças e botas · Druida Lunar", "Túnica e manto · Druida Lunar", "Capuz e máscara · Druida Lunar", "Foice de prata lunar", "Cajado · Druida Lunar"]}, {"n": 9, "nome": "Ancião do Bosque", "ic": "id9", "img": "d9", "xp": [238, 293, 183, 183, 367], "pecas": ["Calças e botas · Ancião do Bosque", "Túnica e manto · Ancião do Bosque", "Capuz e máscara · Ancião do Bosque", "Foice rúnica", "Cajado · Ancião do Bosque"]}, {"n": 10, "nome": "Voz da Floresta", "ic": "id10", "img": "d10", "xp": [260, 320, 200, 200, 400], "pecas": ["Calças e botas · Voz da Floresta", "Túnica e manto · Voz da Floresta", "Capuz e máscara · Voz da Floresta", "Foice de luz verde", "Cajado · Voz da Floresta"]}, {"n": 11, "nome": "Arquidruida", "ic": "id11", "img": "d11", "xp": [280, 345, 215, 215, 430], "pecas": ["Calças e botas · Arquidruida", "Túnica e manto · Arquidruida", "Coroa de galhos e máscara dourada · Arquidruida", "Foice dourada", "Cajado · Arquidruida"]}];

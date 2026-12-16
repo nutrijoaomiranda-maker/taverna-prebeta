@@ -260,9 +260,9 @@ button:focus-visible{outline:2px solid var(--amarelo);outline-offset:2px}
     <section class="info" aria-live="polite">
       <div class="ficha">
         <div><span>Classe</span><b id="cnome" style="color:#e0563a">Guerreiro</b></div>
-        <div><span>Fogueira</span><b>12 dias</b></div>
+        <div><span>Fogueira</span><b id="fichaFogo">0 dias</b></div>
         <div><span>Conjuntos</span><b id="nconj">0/11</b></div>
-        <div><span>Missões</span><b>47</b></div>
+        <div><span>Missões</span><b id="fichaMiss">0</b></div>
         <div><span>Peças</span><b id="tot">2/55</b></div>
         <div><span>Nível</span><b id="nivel">0</b></div>
       </div>
@@ -624,10 +624,10 @@ function fireFrame(f){const W=16,H=18,c=document.createElement('canvas');c.width
 let FIREF=null,FIRET=null,FIREI=0;
 function fireCanvas(){if(!FIREF)FIREF=[0,1,2].map(fireFrame);const c=document.createElement('canvas');c.width=48;c.height=54;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FIREF[0],0,0,48,54);
   if(!FIRET)FIRET=setInterval(()=>{FIREI++;document.querySelectorAll('.fogo canvas').forEach(cv=>{const k=cv.getContext('2d');k.imageSmoothingEnabled=false;k.clearRect(0,0,48,54);k.drawImage(FIREF[FIREI%3],0,0,48,54)})},220);return c}
-const STRIP={guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']};
+const STRIP=(parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.strip({guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']}):{guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']};
 function faixa(k,n){const fx=document.getElementById('faixa');if(!fx)return;const [a,b,d,r,col]=STRIP[k];const sem=k==='feiticeiro';
   fx.innerHTML=`<span class="nm" style="color:${col}">${n}</span><div class="fxbar"><i style="width:${Math.round(a/b*100)}%"></i><b>${a}/${b} XP</b></div><div class="dias"><span>${d}</span> ${sem?(d>1?'semanas seguidas':'semana seguida'):'dias seguidos'}<small>recorde ${r}</small></div>`}
-$('fogo').insertBefore(fireCanvas(),$('fogo').firstChild);$('fogo').onclick=()=>showTip('Fogueira acesa: 12 dias seguidos. Vale para todas as classes: cumpriu qualquer uma no dia, ela fica acesa.');
+$('fogo').insertBefore(fireCanvas(),$('fogo').firstChild);$('fogo').onclick=()=>showTip('Fogueira acesa: '+((parent.PROTO&&parent.PROTO.pronto)?parent.PROTO.fogo():12)+' dias seguidos. Vale para todas as classes: cumpriu qualquer uma no dia, ela fica acesa.');
 const TABI={heroi:'visored-helm',pecas:'open-chest',taverna:'beer-stein',grimorio:'quill-ink',trofeus:'trophy-cup'};
 document.querySelectorAll('nav button').forEach(b=>{const a=b.classList.contains('act');const w=document.createElement('div');w.className='fr';w.style.padding='1px 8px';w.style.lineHeight='0';
   dress(w,a?'red':'slot');w.style.background=a?'#6a1e10':'#1c1510';w.style.backgroundClip='padding-box';w.appendChild(cv(navIcon(b.dataset.tab,a)));b.prepend(w);
@@ -784,7 +784,7 @@ function pinta(){
     s.classList.toggle('tem',i<ganhas); s.classList.toggle('prox',i===ganhas); });
   $('sub').textContent='Conjunto '+c.n+' de 11 · '+c.nome;
   $('cont').textContent=ganhas+' / 5';
-  const tot=c.xp.reduce((a,b)=>a+b,0), feito=c.xp.slice(0,ganhas).reduce((a,b)=>a+b,0), parcial=ganhas<5?Math.round(c.xp[ganhas]*0.4):0, xp=feito+parcial;
+  const tot=c.xp.reduce((a,b)=>a+b,0), feito=c.xp.slice(0,ganhas).reduce((a,b)=>a+b,0), parcial=ganhas<5?(window.XPP!=null?Math.min(c.xp[ganhas],window.XPP):Math.round(c.xp[ganhas]*0.4)):0, xp=feito+parcial;
   $('bx').style.width=(xp/tot*100)+'%'; $('bxt').textContent=xp+' / '+tot+' XP';
   $('dica').innerHTML=ganhas<5?'Faltam <strong>'+(c.xp[ganhas]-parcial)+' XP</strong> para: <strong>'+c.pecas[ganhas]+'</strong>':'<span class="banner">Conjunto completo!</span>';
   $('tot').textContent=((c.n-1)*5+ganhas)+'/55'; $('nconj').textContent=(c.n-1+(ganhas>=5?1:0))+'/11'; $('nivel').textContent=c.n-1+(ganhas>=5?1:0);
@@ -800,7 +800,7 @@ function abrePeca(i){ const c=C(), tem=i<ganhas, z=$('zoom'), bx=$('zBox'), im=$
   $('zTit').textContent=tem?'Peça conquistada':(i===ganhas?'Próxima peça':'Ainda bloqueada');
   $('zCj').textContent='Conjunto '+c.n+' · '+c.nome;
   $('zNome').textContent=tem||i===ganhas?c.pecas[i]:'???';
-  const parcial=Math.round(c.xp[ganhas]*0.4);
+  const parcial=ganhas<5?(window.XPP!=null?Math.min(c.xp[ganhas],window.XPP):Math.round(c.xp[ganhas]*0.4)):0;
   $('zInfo').innerHTML=tem?'Faz parte do seu herói para sempre.':(i===ganhas?'Faltam <strong>'+(c.xp[i]-parcial)+' XP</strong> para ganhar.':'Vem depois de: <strong>'+c.pecas[i-1]+'</strong>');
   bx.classList.toggle('bloq',!tem); im.alt=tem?c.pecas[i]:'Silhueta da peça bloqueada';
   setIc(im,c,i); im.style.animation='none'; void im.offsetWidth; im.style.animation='';
@@ -824,7 +824,7 @@ document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>classe(b.dataset
 $('top').addEventListener('click',e=>{ const b=e.target.closest('.bra'); if(!b) return; e.stopPropagation(); e.preventDefault(); const i=[...$('top').querySelectorAll('.bra')].indexOf(b); const k=({0:'g',1:'d',2:'m',3:'c',4:'a',5:'b'})[i]; if(k) classe(k); else { const t=document.getElementById('tip'); if(t){t.textContent='Essa classe ainda não tem conjuntos.';t.hidden=false;setTimeout(()=>t.hidden=true,2000);} } },true);
 vdir();
 $('bZero').onclick=()=>{ ci=0; ganhas=2; pinta(); trocaHeroi(false); };
-window.HP={set(k,c,g,rev){const K=CLS[k];CONJ=K.c;ci=c;ganhas=g;$('cnome').textContent=K.n;$('cnome').style.color=K.cor;
+window.HP={look(s,t){sexo=s;tom=t;},set(k,c,g,rev){const K=CLS[k];CONJ=K.c;ci=c;ganhas=g;$('cnome').textContent=K.n;$('cnome').style.color=K.cor;
   document.querySelectorAll('#top .bra').forEach((b,i)=>b.classList.toggle('sel',i===K.b));faixa(KEY[K.n],K.n);vdir();pinta();trocaHeroi(!!rev);}};
 
 })();
