@@ -1,0 +1,993 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Grimório</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&display=swap">
+<style>
+/* Livro aberto sobre a mesa da taverna, à luz de vela. Fitas marcadoras para as 3 partes. */
+:root{
+  --night:#140c07; --amber:#f0a84a; --parch:#ead8ad; --ink:#3a2414; --ink2:#6b4424; --bronze:#b08442; --gold:#ffd48a; --leather:#4a1c14;
+  --title:"Pixelify Sans","Courier New",monospace; --hand:"Alegreya",Georgia,serif; --yellow:#ffde3b; --body:"Alegreya",Georgia,serif;
+  --cc:#3f8a4a;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--night);color:var(--parch);font-family:var(--body);margin:0;display:flex;justify-content:center;overflow:hidden;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+.app{position:relative;width:100%;max-width:440px;height:100%;max-height:900px;align-self:center;overflow:hidden;display:flex;flex-direction:column;background:#1a110b}
+.top{position:relative;z-index:3;padding:10px 8px 8px;background:linear-gradient(#2c1b0f,#22150c);border-bottom:3px solid #5a3a20;box-shadow:0 6px 14px rgba(0,0,0,.6)}
+.bras{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.bra{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--title);font-size:11px;color:#b8996c}
+.bra .m{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--title);font-size:19px;color:#f6e3bd;background:radial-gradient(circle at 40% 35%,#7a5232,#3e2614 70%);border:3px solid #8a6238;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 3px 6px rgba(0,0,0,.6);position:relative}
+.bra .m::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--c);opacity:.85}
+.bra .m span{position:relative;z-index:1;text-shadow:0 1px 2px #000}
+.bra.sel{color:#ffe0a0}
+.bra.sel .m{border-color:#e0a84a;box-shadow:0 0 0 2px #2a190e,0 0 14px rgba(240,168,74,.75)}
+.bra:focus-visible .m{outline:2px solid var(--amber);outline-offset:2px}
+
+/* mesa de madeira à luz âmbar */
+.table{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:26px max(12px,env(safe-area-inset-left,0px)) 30px;
+  background:
+   radial-gradient(ellipse 90% 40% at 50% 0%,rgba(255,180,90,.22),transparent 70%),
+   radial-gradient(ellipse 140% 70% at 50% 120%,rgba(0,0,0,.75),transparent 60%),
+   repeating-linear-gradient(0deg,rgba(0,0,0,.4) 0 2px,transparent 2px 70px),
+   repeating-linear-gradient(0deg,rgba(255,210,150,.03) 0 1px,transparent 1px 5px),
+   linear-gradient(90deg,#3a2414,#4a2e18 30%,#3e2614 70%,#33200f)}
+
+/* o livro */
+.book{position:relative;margin:0 auto;max-width:400px;padding:12px 12px 14px 30px;border-radius:5px 12px 12px 5px;
+  background:radial-gradient(ellipse at 60% 30%,rgba(255,180,120,.12),transparent 60%),linear-gradient(90deg,#1e0906,#3a140d 4%,var(--leather) 9%,#5a2418 50%,var(--leather) 92%,#33110b);
+  box-shadow:0 18px 34px rgba(0,0,0,.75),inset 0 0 0 2px rgba(255,200,140,.07),inset 0 0 0 5px rgba(0,0,0,.18)}
+/* lombada de couro com nervuras em relevo */
+.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:24px;border-radius:5px 0 0 5px;
+  background:
+   repeating-linear-gradient(180deg,transparent 0 58px,rgba(0,0,0,.55) 58px 60px,#6e2c1d 60px 63px,rgba(255,200,150,.28) 63px 64px,#5a2418 64px 68px,rgba(0,0,0,.6) 68px 70px,transparent 70px 118px),
+   linear-gradient(90deg,#160604,#4a1c14 35%,#6a2a1c 55%,#3a140d 85%,#1a0806)}
+/* dobradiça de couro entre lombada e página */
+.book::after{content:"";position:absolute;left:24px;top:8px;bottom:8px;width:6px;background:linear-gradient(90deg,rgba(0,0,0,.65),rgba(60,20,12,.9) 50%,rgba(0,0,0,.4))}
+.ribbons{position:absolute;top:-16px;right:20px;display:flex;gap:6px;z-index:2}
+.rib{all:unset;cursor:pointer;width:62px;padding:22px 0 14px;text-align:center;font-family:var(--title);font-size:12px;line-height:1.05;color:#f6e3bd;background:#6b2a1a;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);box-shadow:inset 0 -6px 10px rgba(0,0,0,.3);filter:brightness(.8);transition:transform .2s,filter .2s}
+.rib[aria-selected="true"]{background:var(--cc);filter:none;transform:translateY(10px)}
+.rib:focus-visible{outline:2px solid var(--amber)}
+.page{position:relative;z-index:1;min-height:540px;padding:56px 18px 24px 30px;color:var(--ink);background:#e6d3a4;
+  box-shadow:3px 2px 0 -1px #d8c08a,6px 4px 0 -2px #c6a872,9px 6px 0 -3px #b39260,0 4px 10px rgba(0,0,0,.45)}
+.page>canvas.paper{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.page>*:not(canvas){position:relative;z-index:1}
+.page h1{margin:0;font-family:var(--title);font-weight:400;font-size:26px;line-height:1.05;color:var(--ink)}
+.page h1 small{display:block;font-size:14px;color:var(--ink2)}
+.orn{display:flex;align-items:center;gap:8px;margin:10px 0 14px;color:#8a5a2a}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#8a5a2a,transparent)}
+.orn i{width:8px;height:8px;transform:rotate(45deg);border:1.5px solid #8a5a2a}
+.drop::first-letter{float:left;font-family:var(--title);font-size:46px;line-height:.85;margin:4px 6px 0 0;color:var(--cc);text-shadow:1px 1px 0 rgba(0,0,0,.25)}
+.page p{font-family:var(--hand);font-size:17px;line-height:1.45;margin:0 0 10px;color:#3a2414}
+.page h2{font-family:var(--title);font-weight:400;font-size:18px;margin:16px 0 6px;color:#4a2e18}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(90,55,25,.35);font-family:var(--hand);font-size:16px}
+.row b{font-family:var(--body);font-weight:700;color:#2a1a0c;text-align:right}
+.days{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 2px}
+.days span{width:34px;padding:6px 0;text-align:center;border-radius:50%;font-family:var(--title);font-size:13px;border:1.5px solid #8a5a2a;color:#6b4424}
+.days span.on{background:var(--cc);color:#fbe9c4;border-color:rgba(0,0,0,.4)}
+.edit{all:unset;cursor:pointer;display:block;margin:16px auto 0;padding:10px 18px;border-radius:8px;font-family:var(--body);font-weight:700;font-size:14px;color:#f6e3bd;background:rgba(58,36,20,.92);border:2px solid #6b4526}
+.edit:focus-visible{outline:2px solid var(--amber)}
+.bars{display:flex;flex-direction:column;gap:9px;margin:8px 0 6px}
+.bar{display:grid;grid-template-columns:112px 1fr 28px;align-items:center;gap:8px;font-family:var(--hand);font-size:15px}
+.bar .t{height:14px;border:1.5px solid #6b4424;border-radius:2px;position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(-45deg,#6b4424 0 2px,transparent 2px 5px)}
+.bar.first .t i{background:repeating-linear-gradient(-45deg,var(--cc) 0 3px,transparent 3px 5px)}
+.bar b{font-family:var(--body);text-align:right}
+.note{margin:6px 0 8px;padding-left:10px;border-left:3px solid rgba(138,90,42,.45);font-family:var(--hand);font-style:italic;font-size:15px;color:#4a2e18}
+.note small{display:block;font-style:normal;font-family:var(--title);font-size:12px;color:#8a5a2a}
+.mirror{margin:12px 0;padding:12px 12px 10px;border:1.5px solid rgba(138,90,42,.55);border-radius:4px;background:rgba(255,245,220,.25)}
+.mirror p{margin:0 0 6px}
+.foot{margin-top:18px;text-align:center;font-family:var(--hand);font-style:italic;font-size:13px;color:#8a5a2a}
+.quest{margin:8px 0 12px;padding:12px 12px 12px;border:1.5px solid var(--cc);border-radius:6px;background:rgba(255,248,225,.38);box-shadow:inset 0 0 18px rgba(120,80,30,.12)}
+.quest.res{border-style:dashed;border-color:#8a5a2a;padding:9px 12px}
+.quest .tag{display:inline-block;font-family:var(--title);font-size:12px;color:#fbe9c4;background:var(--cc);padding:2px 9px;border-radius:10px}
+.quest.res .tag{background:#8a6a44}
+.quest .who{font-family:var(--title);font-size:12px;color:#8a5a2a;margin-left:6px}
+.quest .txt{font-family:var(--hand);font-size:19px;line-height:1.3;margin:8px 0 10px;color:#2a1a0c}
+.quest.res .txt{font-size:16px;margin:6px 0 8px}
+.qrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;padding:8px 14px;border-radius:6px;font-family:var(--body);font-weight:700;font-size:14px;color:#fbe9c4;background:var(--cc);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn.ghost{background:transparent;color:#6b4424;border:1.5px solid #8a5a2a;box-shadow:none;padding:6px 12px}
+.btn:focus-visible{outline:2px solid var(--amber)}
+.xp{font-family:var(--title);font-size:13px;color:#8a5a2a;margin-left:auto}
+.done-st{display:none;font-family:var(--title);font-size:15px;color:var(--cc)}
+.quest.ok .done-st{display:inline}
+.quest.ok .btn{display:none}
+.quest.ok{background:rgba(255,248,225,.55)}
+.subs{list-style:none;margin:6px 0 4px;padding:0}
+.subs li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(90,55,25,.3);font-family:var(--hand);font-size:16px;cursor:pointer}
+.subs .bx{flex:none;width:16px;height:16px;border:1.5px solid #6b4424;border-radius:2px;display:grid;place-items:center;font-size:13px;line-height:1;color:var(--cc);font-weight:800}
+.subs li.on span:last-child{text-decoration:line-through;text-decoration-color:rgba(90,55,25,.6);color:#6b4a2c}
+.subs li small{margin-left:auto;font-family:var(--title);font-size:12px;color:#8a5a2a;white-space:nowrap}
+.prog{height:12px;border:1.5px solid #6b4424;border-radius:2px;margin:6px 0 4px;position:relative}
+.prog i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(-45deg,var(--cc) 0 3px,transparent 3px 5px)}
+.page p.cap{font-family:var(--hand);font-size:14px;color:#6b4424;margin:0 0 6px}
+.units{display:flex;gap:6px;margin:4px 0 2px}
+.units button{all:unset;cursor:pointer;padding:4px 10px;border-radius:12px;font-family:var(--title);font-size:13px;color:#6b4424;border:1.5px solid #8a5a2a}
+.units button[aria-pressed="true"]{background:var(--cc);color:#fbe9c4;border-color:rgba(0,0,0,.35)}
+svg.ink{display:block;width:100%;margin:4px 0 2px}
+svg.ink text{font-family:"Alegreya",serif;font-weight:700}
+.shelf{position:relative;display:flex;align-items:flex-end;gap:4px;height:92px;padding:0 10px;margin:8px 0 4px;border-bottom:9px solid #5a3a20;box-shadow:0 6px 8px -4px rgba(0,0,0,.45);background:linear-gradient(rgba(60,35,15,.18),rgba(60,35,15,.06))}
+.bk{width:26px;border-radius:2px 2px 0 0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--title);font-size:11px;color:#f6e3bd;box-shadow:inset 3px 0 0 rgba(255,255,255,.12),inset -3px 0 0 rgba(0,0,0,.3);overflow:hidden;white-space:nowrap}
+.bk::before{content:"";position:absolute}
+.bk.empty{background:none!important;border:1.5px dashed rgba(107,68,36,.5);box-shadow:none;color:#8a5a2a;font-size:10px}
+.steps{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:2px 0 8px;font-family:var(--title);font-size:13px}
+.steps span{padding:3px 9px;border-radius:12px;border:1.5px dashed rgba(107,68,36,.5);color:#8a6a44}
+.steps span.past{border-style:solid;border-color:#6b4424;color:#4a2e18}
+.steps span.now{background:var(--cc);color:#fbe9c4;border:1.5px solid rgba(0,0,0,.35)}
+.steps em{font-style:normal;color:#8a5a2a}
+.rate{display:none}.quest.ok .rate{display:block}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.nums.pct{grid-template-columns:repeat(5,1fr)}.nums.pct button{font-size:14px}
+.nums button,.chips button{all:unset;cursor:pointer;text-align:center;padding:8px 0;border-radius:6px;font-family:var(--body);font-weight:700;font-size:16px;color:#4a2e18;border:1.5px solid #8a5a2a;background:rgba(255,248,225,.4)}
+.nums button[aria-pressed="true"]{background:var(--cc);color:#fbe9c4;border-color:rgba(0,0,0,.35)}
+.why{display:none}.rate.low .why{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:5px 10px;font-size:13px;font-weight:500;border-radius:14px}
+.chips button[aria-pressed="true"]{background:#6b4424;color:#fbe9c4}
+.wkavg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.wkavg div{text-align:center;padding:8px 4px;border:1.5px solid rgba(138,90,42,.5);border-radius:4px;background:color-mix(in srgb,var(--cc) calc(var(--a)*30%),rgba(255,245,220,.3))}
+.wkavg small{display:block;font-family:var(--title);font-size:13px;color:#6b4424}
+.wkavg b{display:block;font-family:var(--body);font-size:22px;color:#2a1a0c}
+.wkavg span{font-size:13px;color:var(--cc);letter-spacing:1px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.card{padding:8px 10px;border:1.5px solid rgba(138,90,42,.5);border-radius:4px;background:rgba(255,245,220,.25);font-family:var(--hand);font-size:14px;color:#4a2e18}
+.card b{display:block;font-family:var(--body);font-size:20px;color:#2a1a0c}
+svg.radar{display:block;width:100%;max-width:300px;margin:6px auto}
+svg.radar text{font-family:"Alegreya",serif;font-weight:700}
+
+nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(#4a2e1a,#2a190e);border-top:3px solid #6b4526;position:relative;z-index:2}
+nav button{all:unset;cursor:default;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--title);font-size:12px;color:#c9ab7c}
+nav .ic{width:26px;height:26px;border-radius:6px;background:linear-gradient(#6b4526,#4a2e1a);border:1px solid #8a6238}
+nav .act{color:var(--gold)}
+nav .act .ic{background:linear-gradient(#e8b25a,#a86a20);border-color:var(--gold)}
+nav .mid .ic{width:54px;height:54px;border-radius:50%;margin-top:-30px;background:radial-gradient(circle at 50% 40%,#9a6a3a,#5a3a20 70%);border:3px solid var(--bronze)}
+
+.dru .di{padding:8px 0 9px;border-bottom:1px dashed rgba(90,55,25,.3)}
+.dru .dh{display:flex;align-items:baseline;gap:8px}
+.dru .dh b{font-family:var(--title);font-weight:400;font-size:16px;color:#3a2414}
+.dru .dh .cnt{font-family:var(--hand);font-size:14px;color:#6b4424}
+.dru .dx{margin-left:auto;font-family:var(--title);font-size:12px;color:#8a5a2a}
+.dru .di.full .dx{color:#3f8a4a;font-weight:700}
+.dru .seg{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.dru .seg button,.dru .ctr button,.dru .tg{all:unset;box-sizing:border-box;cursor:pointer;font-family:var(--hand);font-size:14.5px;color:#3a2414;padding:5px 10px;border-radius:6px;border:1.5px solid #8a6a44;background:rgba(255,250,235,.35)}
+.dru .seg button i{font-style:normal;font-family:var(--title);font-size:11px;color:#8a5a2a;margin-left:6px}
+.dru .seg button[aria-pressed="true"],.dru .tg[aria-pressed="true"]{background:#3f8a4a;border-color:#2c6a36;color:#fbf3df}
+.dru .seg button[aria-pressed="true"] i{color:#e8f3d8}
+.dru .ctr{display:flex;align-items:center;gap:6px;margin-top:6px}
+.dru .ctr .ics{display:flex;gap:4px;flex-wrap:wrap}
+.dru .ctr .cnt{flex:1;font-family:var(--hand);font-size:14px;color:#6b4424;white-space:nowrap}
+.dru .ctr button{padding:3px 10px;font-family:var(--title);font-size:14px}
+.dru .ics.cup i{width:10px;height:16px;border:1.5px solid #4a6a8a;border-top:0;border-radius:0 0 4px 4px;background:transparent}
+.dru .ics.cup i.on{background:linear-gradient(transparent 20%,#6a9ac0 20%)}
+.dru .ics.dot i{width:15px;height:15px;border:1.5px solid #3f8a4a;border-radius:50%}
+.dru .ics.dot i.on{background:#3f8a4a}
+.dru .tg{display:flex;align-items:center;gap:8px;margin-top:6px}
+.dru .tg .bx{width:14px;height:14px;border:1.5px solid currentColor;border-radius:2px;display:grid;place-items:center;font-size:11px}
+.dru .tg[aria-pressed="true"] .bx::after{content:"✓"}
+.dru .dsum{margin-top:10px}
+.dru .wat .btl{width:26px;height:58px;flex:none}
+.dru .wat .wl{transition:y .3s,height .3s}
+.dru .dbar{height:9px;border-radius:5px;background:rgba(90,55,25,.18);overflow:hidden}
+.dru .dbar i{display:block;height:100%;width:0;background:#b8b8b0;transition:width .4s,background .4s}
+.dru .dbar i.gold{background:linear-gradient(90deg,#c8921e,#e8c060)}
+.dru .dbar i.silver{background:linear-gradient(90deg,#9a9a92,#cfcfc6)}
+.dru .dmsg{margin:6px 0 0;font-family:var(--hand);font-style:italic;font-size:16px;color:#2c6a36}
+.dru .dwhy{margin-top:10px;font-family:var(--hand);font-size:14.5px;color:#6b4424}
+.dru .dwhy summary{cursor:pointer}
+.quest.ok [data-contrato]{display:none}
+/* ---------- casca pixel comum ---------- */
+canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+.fr{border:8px solid transparent;background-clip:padding-box;image-rendering:pixelated}
+.yt{font-family:var(--title);color:var(--yellow);text-shadow:2px 2px 0 #000}
+.top{position:relative;z-index:3;display:flex;align-items:center;gap:4px;padding:2px 2px;border:8px solid transparent;background-clip:padding-box;box-shadow:none;border-bottom-width:8px}
+.top .bras{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:0;justify-items:center;min-width:0}
+.top .bra{all:unset;cursor:pointer;position:relative;width:38px;height:40px;display:grid;place-items:center;background:none;box-shadow:none;border-radius:0;filter:none;aspect-ratio:auto}
+.top .bra canvas{width:40px;height:40px;margin:0 -1px}
+.top .bra canvas.lk{position:absolute;right:-2px;bottom:-2px;width:20px;height:24px;margin:0}
+.top .bra.sel::after{content:"";position:absolute;inset:-3px;background:var(--selImg) center/46px 46px no-repeat;image-rendering:pixelated;animation:pxblink 1s steps(2) infinite}
+.top .bra:focus-visible{outline:2px solid var(--yellow)}
+@keyframes pxblink{50%{opacity:.55}}
+.top .orbs{display:flex;flex-direction:row;gap:4px;padding-right:2px}
+.top .orb{all:unset;cursor:pointer;display:flex;align-items:center}
+.top .orb .num{all:unset;font-family:var(--title);color:var(--yellow);text-shadow:2px 2px 0 #000;font-size:14px;text-align:right;margin-right:1px}
+.top .orb canvas{width:36px;height:36px}
+.top .orb.bump canvas{animation:pxbump .5s steps(3)}
+@keyframes pxbump{40%{transform:scale(1.25);filter:brightness(1.4)}}
+nav.pxnav{position:relative;z-index:3;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:0 2px calc(2px + env(safe-area-inset-bottom,0px));border:8px solid transparent;background-clip:padding-box;box-shadow:none}
+nav.pxnav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:3px 0 1px;background:none;box-shadow:none}
+nav.pxnav canvas{width:36px;height:36px}
+nav.pxnav span{font-family:var(--title);font-weight:600;font-size:12px;color:#fff3d0;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;margin-top:1px}
+nav.pxnav .act span{color:var(--yellow)}
+nav.pxnav button:focus-visible{outline:2px solid var(--yellow)}
+.frs,.frw,.frp,.frg,.frr,.frk{border:8px solid transparent;background-clip:padding-box!important;border-radius:0!important;box-shadow:none!important}
+.frs{border-image:var(--fr-stone) 4 / 8px round;background:#5a544a var(--px-stone) 0 0/144px;image-rendering:pixelated}
+.frw{border-image:var(--fr-wood) 4 / 8px round;background:#6e4428 var(--px-wood) 0 0/128px;image-rendering:pixelated}
+.frp{border-image:var(--fr-parch) 4 / 8px round;background:#ecd8a8}
+.frg{border-image:var(--fr-gold) 4 / 8px round;background:#b8801a}
+.frr{border-image:var(--fr-red) 4 / 8px round;background:#6a1e10}
+.frk{border-image:var(--fr-slot) 4 / 8px round;background:#1c1510}
+
+body{background:#0c0806}
+.app{background:#15100c}
+.table{background:#120d09 var(--px-woodd) 0 0/192px!important;image-rendering:pixelated;padding:14px 8px 30px}
+.sign{position:relative;z-index:3;margin:0 auto 26px;width:max-content;max-width:100%;padding:3px 16px 4px;text-align:center}
+.sign b{display:block;font-weight:600;font-size:19px;line-height:1.1}
+.sign small{display:block;font-family:var(--title);font-size:12px;color:#e8dcc0;text-shadow:2px 2px 0 #000;margin-top:2px}
+/* livro de couro em pixel */
+.book{border:8px solid transparent;border-image:var(--fr-leather) 4 / 8px round;border-radius:0;background:#5a2418 var(--px-leather) 0 0/96px padding-box;image-rendering:pixelated;box-shadow:6px 8px 0 rgba(0,0,0,.55);padding:6px 6px 8px 26px}
+.book::before{left:0;top:0;bottom:0;width:22px;border-radius:0;background:repeating-linear-gradient(180deg,transparent 0 56px,#140c06 56px 58px,#a85a3a 58px 60px,#6a2418 60px 66px,#140c06 66px 68px,transparent 68px 116px),linear-gradient(90deg,#2a0806 0 4px,#4a160c 4px 8px,#6a2418 8px 14px,#4a160c 14px 18px,#2a0806 18px)}
+.book::after{left:22px;top:0;bottom:0;width:4px;background:#140c06}
+.ribbons{top:-22px}
+.rib{font-family:var(--title);font-size:12px;color:#fff3d0;text-shadow:2px 2px 0 #000;box-shadow:none;filter:brightness(.75) drop-shadow(2px 0 0 #140c06) drop-shadow(-2px 0 0 #140c06);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);transition:none}
+.rib[aria-selected="true"]{filter:drop-shadow(2px 0 0 #140c06) drop-shadow(-2px 0 0 #140c06)}
+.page{box-shadow:2px 2px 0 0 #c6a872,4px 4px 0 0 #a8885a,6px 6px 0 0 #8a6a40,6px 6px 0 2px #140c06}
+.page>canvas.paper{image-rendering:pixelated}
+.page *{border-radius:0!important;box-shadow:none!important;text-shadow:none}
+.page h1{font-weight:600;color:#3a2414}
+.page h1 small{font-family:var(--title)}
+.orn::before,.orn::after{background:#8a5a2a;height:2px}
+.drop::first-letter{font-family:var(--body);font-weight:800;font-size:44px;text-shadow:2px 2px 0 rgba(0,0,0,.2)}
+.page h2{font-weight:600}
+.quest{border-width:2px;background:rgba(255,248,225,.45)}
+.btn{box-shadow:inset -2px -2px 0 rgba(0,0,0,.35),inset 2px 2px 0 rgba(255,255,255,.25)!important;border:2px solid #140c06}
+.edit{border:8px solid transparent!important;border-image:var(--fr-stone) 4 / 8px round!important;background:#5a544a var(--px-stone) 0 0/144px padding-box!important;font-family:var(--title)!important;font-weight:600!important;font-size:15px!important;color:var(--yellow)!important;text-shadow:2px 2px 0 #000!important;padding:3px 14px!important}
+.tipx{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:8;font-family:var(--title);font-size:13px;color:var(--yellow);text-shadow:2px 2px 0 #000;padding:2px 10px;white-space:nowrap}
+.tipx[hidden]{display:none}
+
+/* ===== topo A (11/12): fogueira única no meio dos brasões + faixa da classe ===== */
+.top.vA{display:flex;flex-direction:row;align-items:center;gap:0;padding:2px 2px}
+.top.vA .grp{display:flex;flex:1;justify-content:space-around;min-width:0}
+.top.vA .fogo{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;flex:none;width:66px;margin:-4px 0 -6px}
+.top.vA .fogo canvas{image-rendering:pixelated;width:48px;height:54px}
+.top.vA .fogo .n{font-family:var(--title);font-weight:600;color:var(--yellow);text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;line-height:1;font-size:17px;margin-top:-6px}
+.top.vA .fogo:focus-visible{outline:2px solid var(--yellow)}
+.faixa{flex:none;position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:5px 10px 6px;background:#16110c;border-bottom:3px solid #000;box-shadow:inset 0 2px 0 rgba(0,0,0,.6)}
+.faixa .nm{font-family:var(--title);font-weight:600;font-size:14px;text-shadow:2px 2px 0 #000;white-space:nowrap}
+.faixa .fxbar{flex:1;min-width:60px;height:12px;background:#2a1a10;border:2px solid #000;box-shadow:inset 0 2px 0 rgba(0,0,0,.6);position:relative}
+.faixa .fxbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe066 0 30%,#e8a81a 30% 75%,#a8680a 75%)}
+.faixa .fxbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-weight:600;font-size:10px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;line-height:1}
+.faixa .dias{font-family:var(--title);font-size:12px;color:#e8dcc0;text-shadow:1px 1px 0 #000;white-space:nowrap;text-align:right;line-height:1.1}
+.faixa .dias span{color:var(--yellow)}
+.faixa .dias small{display:block;font-size:10px;color:#a89a7c}
+
+/* ===== fundo do GPT (16/12): parede, tochas, mesa com vela e tinteiro; o livro fica sobre a mesa ===== */
+.table{background:transparent!important}
+.sign{margin-bottom:0}
+</style>
+
+<div class="app">
+  <header class="top" id="top"></header>
+  <div class="faixa" id="faixa"></div>
+  <div class="table" id="table">
+    <div class="sign frs"><b class="yt" id="gt">Grimório do Druida</b><small id="gs">Meu plano · Travas · Resumo</small></div>
+    <div class="book">
+      <div class="ribbons" role="tablist" aria-label="Partes do Grimório">
+        <button class="rib" role="tab" data-t="plano" aria-selected="true">Meu<br>plano</button>
+        <button class="rib" role="tab" data-t="travas" aria-selected="false">Travas</button>
+        <button class="rib" role="tab" data-t="resumo" aria-selected="false">Resumo</button>
+      </div>
+      <article class="page" id="page" role="tabpanel"></article>
+    </div>
+  </div>
+  <nav class="pxnav" id="nav" aria-label="Menu"></nav><div class="tipx frs" id="tipx" hidden></div>
+</div>
+
+<script>const ICONS={"crossed-swords": "<path fill=\"currentColor\" d=\"M19.75 14.438c59.538 112.29 142.51 202.35 232.28 292.718l3.626 3.75l.063-.062c21.827 21.93 44.04 43.923 66.405 66.25c-18.856 14.813-38.974 28.2-59.938 40.312l28.532 28.53l68.717-68.717c42.337 27.636 76.286 63.646 104.094 105.81l28.064-28.06c-42.47-27.493-79.74-60.206-106.03-103.876l68.936-68.938l-28.53-28.53c-11.115 21.853-24.413 42.015-39.47 60.593c-43.852-43.8-86.462-85.842-130.125-125.47c-.224-.203-.432-.422-.656-.625C183.624 122.75 108.515 63.91 19.75 14.437zm471.875 0c-83.038 46.28-154.122 100.78-221.97 161.156l22.814 21.562l56.81-56.812l13.22 13.187l-56.438 56.44l24.594 23.186c61.802-66.92 117.6-136.92 160.97-218.72zm-329.53 125.906l200.56 200.53a403 403 0 0 1-13.405 13.032L148.875 153.53zm-76.69 113.28l-28.5 28.532l68.907 68.906c-26.29 43.673-63.53 76.414-106 103.907l28.063 28.06c27.807-42.164 61.758-78.174 104.094-105.81l68.718 68.717l28.53-28.53c-20.962-12.113-41.08-25.5-59.937-40.313c17.865-17.83 35.61-35.433 53.157-52.97l-24.843-25.655l-55.47 55.467c-4.565-4.238-9.014-8.62-13.374-13.062l55.844-55.844l-24.53-25.374c-18.28 17.856-36.602 36.06-55.158 54.594c-15.068-18.587-28.38-38.758-39.5-60.625z\"/>", "oak-leaf": "<path fill=\"currentColor\" d=\"M92.239 26.432c-4.705.09-9.496.87-14.37 2.473c-19.773 6.506-41.557 59.364-7.411 112.912c9.221 14.46-41 39.289-31.803 67.056c12.387 37.399 99.437 19.933 112.104 42.211c6.44 11.328-79.773 49.284-49.663 81.625c37.951 40.763 76.062 14.109 138.553 23.864c24.685 3.853-26.357 63.343 11.031 86.498c39.948 24.739 118.742 1.986 160.846-20.254a20577 20577 0 0 0-30.19-36.098c-33.45 10.371-71.807 15.824-106.036 13.664c36.092-6.615 65.118-14.246 94.8-27.025c-21.566-25.637-43.299-51.22-65.357-76.479c-36.846 7.379-103.783 18.406-166.793 13.88c8.83-1.316 110.772-14.937 154.935-27.38a3178 3178 0 0 0-24.357-27.318a6823 6823 0 0 0-27.935-35.486a6486 6486 0 0 0-15.413-19.34l-.115.658c-31.187 1.8-90.154 3.052-142.9-10.709c7.477.02 92.983 1.716 132.031-3.637c-16.65-20.699-32.746-40.434-46.473-56.795c-7.035-8.385-13.392-15.81-19.011-22.209l.05-.056c25.401 23.275 50.132 47.542 74.329 72.506c15.57-24.254 32.931-56.653 41.664-80.655c1.469 29.363-15.963 66.66-27.586 95.325c22.456 23.61 44.458 47.79 66.125 72.287c20.118-23.976 44.105-60.316 54.869-83.707c-3.957 26.047-31.834 67.188-44.936 94.982c25.142 28.669 49.84 57.727 74.266 86.8c13.506-17.48 28.29-40.286 35.822-57.296c1.32 21.671-14.607 49.312-24.892 70.281l-.05-.014c9.624 11.49 19.211 22.974 28.766 34.428c3.016-2.12 5.604-4.173 7.582-6.095c31.459-30.573 36.26-79.699 17.842-116.51c-12.519-25.021-70.096-8.654-77.265-23.846c-9.068-19.214 51.563-76.204 28.146-104.902c-16.456-20.168-75.04 1.983-85.264-16.182c-16.343-29.04 28.13-74.832-21.763-99.244c-26.468-12.95-46.397 5.349-88.338 44.103c-21.236 19.623-62.13-63.165-113.828-64.312a49 49 0 0 0-2.012-.004m345.39 402.365l-13.982 11.336l36.848 45.444l13.98-11.336l-36.845-45.444z\"/>", "spell-book": "<path fill=\"currentColor\" d=\"M319.61 20.654c13.145 33.114 13.144 33.115-5.46 63.5c33.114-13.145 33.116-13.146 63.5 5.457c-13.145-33.114-13.146-33.113 5.457-63.498c-33.114 13.146-33.113 13.145-63.498-5.459zM113.024 38.021c-11.808 21.04-11.808 21.04-35.724 24.217c21.04 11.809 21.04 11.808 24.217 35.725c11.808-21.04 11.808-21.04 35.724-24.217c-21.04-11.808-21.04-11.808-24.217-35.725m76.55 56.184c-.952 50.588-.95 50.588-41.991 80.18c50.587.95 50.588.95 80.18 41.99c.95-50.588.95-50.588 41.99-80.18c-50.588-.95-50.588-.95-80.18-41.99zm191.177 55.885c-.046 24.127-.048 24.125-19.377 38.564c24.127.047 24.127.046 38.566 19.375c.047-24.126.046-24.125 19.375-38.564c-24.126-.047-24.125-.046-38.564-19.375m-184.086 83.88a96 96 0 0 0-3.492.134c-18.591 1.064-41.868 8.416-77.445 22.556L76.012 433.582c78.487-20.734 132.97-21.909 170.99-4.615V247.71c-18.076-8.813-31.79-13.399-46.707-13.737a91 91 0 0 0-3.629-.002zm122.686 11.42a209 209 0 0 0-8.514.098c-12.81.417-27.638 2.215-45.84 4.522v177.135c43.565-7.825 106.85-4.2 171.244 7.566l-39.78-177.197c-35.904-8.37-56.589-11.91-77.11-12.123zm2.289 16.95c18.889.204 36.852 2.768 53.707 5.02l4.437 16.523c-23.78-3.75-65.966-4.906-92.467-.98l-.636-17.805c11.959-2.154 23.625-2.88 34.959-2.758m-250.483 4.658L60.54 313.002h24.094l10.326-46.004H71.158zm345.881 0l39.742 177.031l2.239 9.973l22.591-.152l-40.855-186.852zm-78.857 57.82c16.993.026 33.67.791 49.146 2.223l3.524 17.174c-32.645-3.08-72.58-2.889-102.995 0l-.709-17.174c16.733-1.533 34.04-2.248 51.034-2.223m-281.793 6.18l-6.924 30.004h24.394l6.735-30.004H56.389zm274.418 27.244c4.656.021 9.487.085 14.716.203l2.555 17.498c-19.97-.471-47.115.56-59.728 1.05l-.7-17.985c16.803-.493 29.189-.828 43.157-.766m41.476.447c8.268.042 16.697.334 24.121.069l2.58 17.74c-8.653-.312-24.87-.83-32.064-.502l-2.807-17.234a257 257 0 0 1 8.17-.073m-326.97 20.309l-17.985 77.928l25.035-.17l17.455-77.758H45.313zm303.164 11.848c19.608-.01 38.66.774 56.449 2.572l2.996 20.787c-34.305-4.244-85.755-7.697-119.1-3.244l-.14-17.922c20.02-1.379 40.186-2.183 59.795-2.193m-166.606 44.05c-30.112.09-67.916 6.25-115.408 19.76l-7.22 2.053l187.759-1.27v-6.347c-16.236-9.206-37.42-14.278-65.13-14.196zm134.41 6.174c-19.63.067-37.112 1.439-51.283 4.182v10.064l177.594-1.203c-44.322-8.634-89.137-13.17-126.31-13.043zM26 475v18h460v-18z\"/>", "heraldic-sun": "<path fill=\"currentColor\" d=\"M256.6 20.4c24.7 54-45.4 65.3-41 125.6l-43.4-39.6l14.8 67.2l-65.8-23.7l39.5 56.3l-69.79 3.3l55.69 35.4c-55.37 26.2-75.96-35-126.21 10.5c54.04-24.7 65.33 45.4 125.61 41l-39.6 43.4l67.2-14.8l-23.7 65.8l56.3-39.5l3.3 69.7l35.4-55.6c26.2 55.6-35 75.6 10.5 126.6c-24.7-54 45.4-66 41-126l43.4 40l-14.8-67.6l65.8 23.7l-39.5-56.3l69.8-3.3l-55.7-35.4c55.4-26.2 76 35 126.2-10.5c-54 24.7-65.3-45.4-125.5-41l39.5-43.4l-67.2 14.8l23.7-65.8l-56.3 39.5l-3.3-69.8l-35.4 55.7c-26.2-55.4 35-76-10.5-126.2m-.6 134.1c56 0 101.5 45.5 101.5 101.5S312 357.5 256 357.5S154.5 312 154.5 256S200 154.5 256 154.5m0 20.8c-44.5 0-80.7 36.2-80.7 80.7s36.2 80.7 80.7 80.7s80.7-36.2 80.7-80.7s-36.2-80.7-80.7-80.7m-35.6 33.6c18.1-.3 35.6 12.3 35.6 29.6V295l-18.6-6.5s29.5-70.3-17.7-70.3c-18.6 0-30.8 9.5-30.8 9.5c7.9-13 19.8-18.6 31.5-18.8m-2.1 19.3c10.1-.1 19.9 4.6 22.9 17.2h-12.5c.3.7.5 1.5.5 2.3c0 4.6-5.7 8.3-12.8 8.3c-7 0-12.7-3.7-12.7-8.3c0-.8.2-1.6.5-2.3h-12.5c0-8.2 10.7-15.4 22.2-16.9zm75.4 0c13.1.1 26.6 8 26.6 17.2h-12.5c.3.7.5 1.5.5 2.3c0 4.6-5.7 8.3-12.7 8.3c-7.1 0-12.8-3.7-12.8-8.3c0-.8.2-1.6.5-2.3h-12.5c2.7-11.7 11.4-16.6 20.8-17.1zm-44.8 76.7c2.2 0 4.4.7 7.1 3c8.5-7.4 12.7 1.4 26.8 1.4c0 0-10.6 8.6-26.8 8.6s-26.8-8.6-26.8-8.6c9.7 0 14.7-4.2 19.7-4.4\"/>", "magic-swirl": "<path fill=\"currentColor\" d=\"M247.79 18.734C137.967 17.596 19.874 96.94 19.73 244.53l21.403-51.395c-9.485 72.28-7.75 147.236 38.79 202.502L38.2 377.355c39.24 69.774 126.333 90.976 200.855 92.51C124.11 429.9 67.87 342.277 63.912 246.492c-6.722-211.78 260.658-217.694 340.78-75.77c-3.417-19.492-8.623-38.426-15.618-56.11c77.406 89.155 59.293 214.875-21.29 253.036c-24.25 3.95-48.93 12.06-60.954 19c-58.548 33.802-6.27 126.536 53.225 92.188c9.44-5.45 23.404-17.303 36.494-31.352c64.36-59.52 98.1-118.24 93.108-188.94c-6.52 29.1-19.175 57.904-35.623 84.683c63.158-146.822 7.956-263.89-144.838-301.354c12.097 5.835 23.503 13.63 33.873 23.36c-57.415-23.752-131.123-22.62-186.884 3.505c28.066-26.2 64.776-43.73 102.2-49.642q-5.281-.307-10.597-.362zm-19.74 160.202l-19.843 100.566c-2.958 3.81-5.64 6.852-9.033 9.94l-25.688-49.096l-22.705 11.93l31.37 60.945c4.48 11.474 10.02 20.68 15.162 28.524c28.063 42.803 64.547 35.252 95.303 9.555l87.28-48.452l-12.71-22.498l-66.136 36.94c-1.517-3.154-3.266-6.552-5.056-9.51l67.818-64.96l-17.54-18.695l-66.47 63.762c-2.356-2.318-4.238-4.527-6.765-6.54l45.084-78.085l-22.733-13.127l-45.864 78.297c-3.79-1.31-7.72-2.2-11.595-2.745l15.656-81.896l-25.533-4.854z\"/>", "lyre": "<path fill=\"currentColor\" d=\"M108.656 35.063c-15.053.138-33.413 5.378-46.97 15.812c-10.75 8.276-18.777 19.27-21.186 34.438c.21-.126.414-.252.625-.376a30.9 30.9 0 0 0-1.313 8.876c0 17.087 13.85 30.937 30.938 30.937c14.293 0 26.324-9.705 29.875-22.875c.028-.115.067-.23.094-.344c.48-2.082.768-4.042.905-5.843c.025-.327.017-.65.03-.968c.005-.126.03-.25.032-.376c.007-.182-.002-.353 0-.53c0-1.526-.098-3.036-.312-4.5c-1.367-8.018-6.778-12.156-12.594-13.72c-8.527-2.293-19.055.637-23.75 18.156l-.468-.125C62.04 74.12 72.213 63.885 83.94 60.78c2.476-.654 5.053-1.005 7.656-.968c9.072.13 18.445 4.88 24.562 17.126c.087.173.165.355.25.53c5.208 15.233 2.11 43.32-3.344 57.626c-7.288 18.753-22.376 40.504-47.687 65.5C6.99 258.252 4 329.824 39.97 388.814C75.936 447.8 152.13 493.56 254.437 493.56c102.306 0 178.47-45.76 214.437-104.75c35.882-58.848 32.982-130.225-25-187.812l-.406-.406h-.033c-25.31-24.996-40.367-46.747-47.656-65.5c-5.23-16.453-9.09-42.988-2.655-57.625c.058-.128.128-.25.188-.376c.025-.05.037-.106.062-.156c6.117-12.246 15.49-16.996 24.563-17.126c2.602-.037 5.18.314 7.656.97c11.724 3.102 21.87 13.337 19.344 32.843l-.438.125c-4.694-17.52-15.222-20.45-23.75-18.156c-4.41 1.185-8.603 3.85-10.97 8.562c-.012.04-.017.085-.03.125a30.8 30.8 0 0 0-1.5 9.532c0 17.088 13.85 30.938 30.938 30.938c17.087 0 30.937-13.85 30.937-30.938c0-4.355-.907-8.49-2.53-12.25c-3.058-13.244-10.598-23.112-20.44-30.687c-14.458-11.13-34.39-16.363-49.936-15.78c-13.378.5-24.85 4.108-33.22 10.53c-3.412 2.617-6.383 5.702-8.844 9.375c-69.455 35.508-138.89 38.75-208.344-7.75a42 42 0 0 0-1.968-1.625c-8.37-6.422-19.843-10.03-33.22-10.53a62 62 0 0 0-2.968-.032zm52.78 53.124a243 243 0 0 0 19 7.032v313.06c-30.732-8.258-57.886-22.005-77.374-41.31c-17.1-16.94-28.077-38.626-28.906-63.595s8.274-52.702 28.97-82.625c41.323-59.752 57.163-103.6 58.31-132.563zm186.033 1.407c1.6 28.97 17.593 72.37 58.25 131.156c20.693 29.923 29.796 57.656 28.967 82.625c-.828 24.97-11.807 46.654-28.906 63.594c-19.023 18.846-45.374 32.4-75.217 40.717V94.844a372 372 0 0 0 16.906-5.25m-35.595 10v312.53c-8.21 1.63-16.606 2.878-25.125 3.782V104.094a295 295 0 0 0 25.125-4.5m-112.75.78a231 231 0 0 0 25.344 4.44v311.342c-8.59-.84-17.057-2.05-25.345-3.625V100.376zm68.938 5.564v311.375c-4.54.198-9.088.312-13.657.312c-3.76 0-7.506-.053-11.25-.188V106.28c8.293.314 16.614.18 24.906-.343z\"/>", "campfire": "<path fill=\"currentColor\" d=\"M281.53 23.438c48.44 71.504-18.447 145.556-63.655 58.968c27.295 144.502-65.22 166.347-74.75 74.75c-73.554 65.057-59.358 147.17-20.438 210.75l45.844-26.344c-12.004-18.318-17.995-42.502-15.31-66.218c25.688 39.43 106.855 10.088 97.124-59.938c10.695 32.074 37.802 28.97 65.78-20.5C278.07 297.622 337.95 364.248 378.032 333.5c1.47 11.97-2.95 25.657-10.592 38.063l46.968 12.53c55.122-47.503 79.71-135.97-3.812-175.53c39.08 60.478-13.1 105.064-60.72 41.468c-38.546-72.133 82.366-113.394-68.343-226.593zM173.876 48.124c-64.128 32.333-14.642 60.51-14.03 92.344c44.122-38.935-3.722-53.508 14.03-92.345zm74.47 269.094L75 416.874c2.71 18.39 8.98 34.417 18.813 48.5l92-44.063l-78.688 59.875c3.39 3.38 7.033 6.62 10.938 9.75L192.78 448c-.023-.738-.06-1.475-.06-2.22c0-37.22 30.495-67.56 67.81-67.56a67.55 67.55 0 0 1 29.44 6.717c-2.323-13.414-7.28-27.104-14.72-39.28l-94.938 40.124l82.47-56.467c-4.34-4.55-9.166-8.64-14.438-12.094zm58.874 57.624c1.61 7.148 2.6 14.315 2.967 21.312l.22 3.938c11.13 12.042 17.937 28.09 17.937 45.687a66.8 66.8 0 0 1-3.813 22.25l91.345 24.376c4.642-6.327 8.588-12.768 11.844-19.375l-63.158-24.686l70.125 6.844c.866-2.948 1.61-5.923 2.22-8.938l-97.063-34.22L439 427.5c.156-5.772-.103-11.67-.813-17.72L307.22 374.845zm-46.69 22.062c-27.26 0-49.124 21.8-49.124 48.875c0 27.078 21.864 48.876 49.125 48.876c27.263 0 49.126-21.798 49.126-48.875c0-27.075-21.863-48.874-49.125-48.874zm-4.936 11.78c43.778.002 58.435 71.595 0 71.595c26.622-23.113 29.81-46.888 0-71.592zm.187 9.845c-21.616 17.916-19.304 35.177 0 51.94c-42.375 0-31.745-51.94 0-51.94\"/>", "star-swirl": "<path fill=\"currentColor\" d=\"m436.406 29.625l-18.094 42.22l-48.562 5.905l42.156 25.656l1.375 13.47C367.938 90.74 302.435 75.36 214.78 82.31l-20.186-3.343l-24.125-38.407l.5 39.78l-49.22 16.438l55.063 4.564l7.843 33.78l17.094-37.78l17.906-2.75c203.993 22.03 277.475 204.75 77.875 207.625l5.22-37.595l36.75-43.72l-51.344-24.968l-30.22-48.468l-39.623 41.124l-4.125 1.03C-8.4 163.078-31.708 304.485 98.844 376.125l-11.938 12.688L39.844 374.5l33.03 39.406l-15.124 42.53l36.375-31.155l47.03 18.095l-30.374-43.875l4.69-15.03c62.43 28.648 153.852 42.16 270.5 20.717c-241.042 33.38-364.142-137.94-219.283-195.687l23.032 43.25l-4 56.97l56.218-9.97l19.25 7.813c218.255 102.608 297.46-83.917 171.843-177.75l14.376-22.22l46.47-16.5l-41.907-14.812l-15.564-46.655zM34.53 79.03l4.845 26.095l-19.47 22l27.22-3.25l17.563 23.344l.687-29.47l24.78-17.906l-33.218-1.72zm358.564 298.5l14.25 51.658l-31.375 41.062l49.592-12.688l33.688 34.282l-2.53-51.406l35.217-30.375l-51.593 1.562l-47.25-34.094z\"/>", "visored-helm": "<path fill=\"currentColor\" d=\"M258.094 18.5c-74.34 0-138.073 62.498-156.188 148.438c52.758-7.697 102.23-22.044 153.938-45.094l4.125-1.813l3.967 2.064c49.424 25.667 97.648 41.026 150.657 46.406c-17.66-86.744-81.71-150-156.5-150zm1.28 122.156c-57.41 25.148-112.883 39.993-172.53 47c6.724 32.847 6.91 65.935-.5 98.938c89.29 41.602 231.648 43.154 340.594-.125c-10.762-32.516-11.727-65.66-1.188-98.408c-59.03-4.235-112.628-20.06-166.375-47.406zm-13.5 33.125h18.72v127.75h-18.72V173.78zm-58.78 11.19h18.687v101.655h-18.686V184.97zm115.72 0H321.5v101.655h-18.688V184.97zm-171.72 14.905h18.687v79.28h-18.686zm227.72 0H377.5v79.28h-18.688v-79.28zm38.748 116.75c-14.302 4.282-28.96 7.873-43.78 10.844l-19.22 64.06c26.114-17.337 48.002-43.31 63-74.905zm-277.53 2.875c13.95 28.257 33.448 51.85 56.562 68.53l-17.688-58.905c-13.397-2.61-26.387-5.826-38.875-9.625zm213.156 11.656c-51.63 8.175-104.745 8.588-153.72 1.438l20.845 69.5c18 8.52 37.49 13.187 57.78 13.187c18.588 0 36.507-3.92 53.22-11.124zm-195.5 47.156c-19.436 21.562-36.416 44.367-48.594 72.157c70.233-8.736 133.743 14.684 168.03 50.75c39.684-35.607 103.71-55.685 170.876-44.25c-15.08-29.372-33.32-51.982-53.938-74c-31.187 31.75-71.53 51-115.968 51c-46.568 0-88.65-21.142-120.406-55.658z\"/>", "open-chest": "<path fill=\"currentColor\" d=\"M457.03 213.037L416.514 100.24C425 77.232 433.27 68.075 437.527 64.633c3.162-2.563 5.922-3.534 8.185-2.904c4.134 1.168 8.775 7.7 12.278 17.456c11.266 31.347 10.377 87.094-.96 133.85zm-324.287-17.9l312.804 34.84l-43.82-122.1L145.558 79.34c2.593 36.102-1.913 79.913-12.817 115.796zM128.98 77.5l-45.06-5.02l37.03 103.123c7.773-32.06 10.625-68.357 8.03-98.102zm-27.52-50.31c-3.793 3.1-10.77 10.666-18.25 28.566L402.23 91.3c5.333-13.695 11.37-24.702 17.88-32.495L108.796 24.13c-2.573-.29-5.415 1.51-7.338 3.06zm280.63 283.338l.61 169.352l66.352-53.63l-.61-169.35zM366.163 487.9L46.62 452.306L46 278.396l319.553 35.594zM216.726 337.648a9.78 9.78 0 0 0 5.168-9.405c-.248-6.367-5.364-12.092-11.43-12.857h-.125c-6.14-.693-10.904 3.927-10.646 10.335a13.97 13.97 0 0 0 5.767 10.543l-2.17 25.073l17.57 2.005zm219.28-91.983l-307.46-34.25v59.54l242.712 27.037zM58.31 263.13l54.34 6.058v-49.98z\"/>", "beer-stein": "<path fill=\"currentColor\" d=\"M252.094 19.438c-18.092-.063-35.548 9.82-43.125 28.437v9.688l-11.376-2.5c-14.316-3.17-25.792-1.15-33.375 3.843c-7.585 4.994-12.174 12.898-12.345 25.438c-.13 9.54 1.93 15.82 4.813 20s6.673 6.672 11.906 8.062c10.465 2.78 26.67-.357 41.094-8.75l5.968-3.47l5.063 4.658c8.405 7.744 14.51 11.07 20.56 12.25c6.052 1.18 13.046.318 23.44-2.875l9.842-3.032l2.063 10.093c2.695 13.158 14.91 23.407 29.125 23.407c13.237 0 23.67-9.028 27.313-21.468l2.218-7.532l7.783.843c8.855.99 19.41-4.045 25-10.343l6-6.75l6.968 5.782c18.61 15.487 35.46 16.96 47.283 11.468c11.82-5.494 20.18-18.602 19.25-38.782c-.88-18.827-10.97-30.448-25.5-35.812c-14.532-5.364-33.76-3.61-51.282 8.218l-7.436 5.032l-5.344-7.25c-7.038-9.585-17.09-15.485-26.72-17c-9.628-1.516-18.487.928-25.374 8.406l-7.406 8.03l-6.78-8.56c-10.443-13.165-25.214-19.482-39.626-19.532zM65.22 119.968C37.8 203.65 25.784 289.07 28.812 376.19c39.55 17.23 81.422 18.105 123.437 18a957 957 0 0 0 6.594-34.22c-32.102 1.678-64.094 2.52-94.313-9.124c-2.33-66.88 6.917-121.622 28-187.03c27.318 6.5 55.01 8.61 83.25 7.467c-.07-11.715-.387-22.556-1.03-32.31c-37.168-1.726-73.593-8.642-109.53-19zm148 2.97c-6.57 3.29-13.37 5.82-20.19 7.406c3.092 33.456 1.947 78.392-2.186 127.094c-4.777 56.28-13.866 116.5-26.438 166.718H434.25c-9.932-52.565-18.812-111.61-23.594-166.72c-3.87-44.618-5.233-86.115-2.03-119.717c-10.777-1.282-22.047-5.642-32.938-13.22c-7.498 5.988-16.954 10.145-27.25 10.75c-7.46 16.247-23.42 28.125-42.688 28.125c-19.644 0-36.84-11.86-44.344-28.938c-8.26 1.885-15.993 2.507-23.72 1c-8.57-1.67-16.468-6.014-24.467-12.5zm-78.376 319.906L116.22 491.25h358.686l-21.72-48.406h-318.34z\"/>", "quill-ink": "<path fill=\"currentColor\" d=\"M496.938 14.063c-95.14 3.496-172.297 24.08-231.282 55.812l-29.47 49.28l-4.967-28.093c-10.535 7.402-20.314 15.222-29.314 23.407l-14.687 45.06l-5.032-25.155c-40.65 45.507-60.41 99.864-58.938 155.906c47.273-93.667 132.404-172.727 211.97-221.155l9.717 15.97c-75.312 45.838-156.387 121.202-202.187 208.25h12.156c19.78-12.02 39.16-26.858 58.406-43.44l-30.28 1.595l54.218-23.094c46.875-43.637 93.465-94.974 143.313-138.28l-24.47-5.19l56.5-21.03c26.853-20.485 54.8-37.844 84.344-49.843zM59.53 312.03v30.408H194V312.03zm20.376 49.095L47.25 389.813L24.97 474.78l14.53 15.876h177.22l14.56-15.875L209 389.814l-30.906-28.688H79.906z\"/>", "trophy-cup": "<path fill=\"currentColor\" d=\"M98.398 21.146a17 17 0 0 0-4.636.521c-20.49 5.262-33.163 20.63-36.116 38.649c-2.952 18.019 2.168 38.346 12.676 58.193c20.695 39.086 63.262 77.08 117.852 85.85c-5.61-6.72-11.05-14.246-16.274-22.375c-39.008-12.57-70.021-42.344-85.67-71.899c-9.206-17.387-12.846-34.491-10.82-46.857C77.437 50.862 83.482 42.89 98.238 39.1c.065-.017.068-.034.092-.053c-.065-.143.105-.08 0 0a.7.7 0 0 0 .176.217c.527.493 1.689 2.24 2.207 5.14c1.036 5.804-.413 15.593-8.135 25.68l14.293 10.942c10.418-13.61 13.65-28.086 11.56-39.785c-1.044-5.85-3.396-11.165-7.628-15.124c-3.174-2.969-7.747-4.868-12.405-4.972zm315.204 0c-4.658.104-9.23 2.003-12.405 4.972c-4.232 3.96-6.584 9.274-7.629 15.124c-2.089 11.699 1.143 26.174 11.56 39.785l14.294-10.942c-7.722-10.087-9.171-19.876-8.135-25.68c.518-2.9 1.68-4.647 2.207-5.14a.7.7 0 0 0 .176-.217c-.105-.08.065-.143 0 0c.024.019.027.036.092.053c14.756 3.79 20.801 11.76 22.828 24.127c2.026 12.366-1.614 29.47-10.82 46.857c-15.649 29.555-46.662 59.33-85.67 71.899c-5.223 8.129-10.665 15.655-16.274 22.375c54.59-8.77 97.157-46.764 117.852-85.85c10.508-19.847 15.628-40.174 12.676-58.193c-2.953-18.02-15.626-33.387-36.116-38.649a17 17 0 0 0-4.636-.521m-276.166 7.713c2.146 36.533 16.76 83.07 36.537 120.824c10.707 20.442 22.876 38.334 34.761 50.685C220.62 212.72 232 218.858 240 218.858h32c8 0 19.38-6.138 31.266-18.49s24.054-30.243 34.761-50.685c19.777-37.755 34.39-84.29 36.537-120.824zm95.564 208v16h46v-16zm6.445 34c-2.458 25.967-12.796 57.873-24.437 76h81.984c-11.64-18.127-21.979-50.033-24.437-76zm-38.445 94v14h110v-14zm-32 32v94h174v-94zm23 23h128v48H192z\"/>", "padlock": "<path fill=\"currentColor\" d=\"M254.28 17.313c-81.048 0-146.624 65.484-146.624 146.406V236h49.594v-69.094c0-53.658 43.47-97.187 97.03-97.187c53.563 0 97.032 44.744 97.032 97.186V236h49.594v-72.28c0-78.856-65.717-146.407-146.625-146.407zM85.157 254.688c-14.61 22.827-22.844 49.148-22.844 76.78c0 88.358 84.97 161.5 191.97 161.5c106.998 0 191.968-73.142 191.968-161.5c0-27.635-8.26-53.95-22.875-76.78H85.155zM254 278.625c22.34 0 40.875 17.94 40.875 40.28c0 16.756-10.6 31.23-25.125 37.376l32.72 98.126h-96.376l32.125-98.125c-14.526-6.145-24.532-20.62-24.532-37.374c0-22.338 17.972-40.28 40.312-40.28z\"/>", "check-mark": "<path fill=\"currentColor\" d=\"M17.47 250.9C88.82 328.1 158 397.6 224.5 485.5c72.3-143.8 146.3-288.1 268.4-444.37L460 26.06C356.9 135.4 276.8 238.9 207.2 361.9c-48.4-43.6-126.62-105.3-174.38-137z\"/>", "crown": "<path fill=\"currentColor\" d=\"m408.256 119.46l-37.7 52.165l19.57 44.426l34.8-37.214l-16.67-59.375zm86.074 12.513L384.44 249.498L334.01 135.02l-75.162 132.947l-86.948-131.78l-33.334 114.122L17.922 132.83l39.3 127.6c1.945-.348 3.94-.54 5.98-.54c18.812 0 34.26 15.452 34.26 34.262c0 13.823-8.346 25.822-20.235 31.22l5.337 17.33c12.425 25.466 71.863 45.152 176.582 47.206c110.805 2.174 178.12-17.54 189.854-47.207h-.002l4.357-20.26c-16.836-2.114-30.02-16.612-30.02-33.986c0-18.81 15.45-34.262 34.263-34.262c3.513 0 6.91.54 10.11 1.54l26.622-123.762zm-391.77 2.04l1.22 56.337l25.56 24.89l9.592-32.842l-36.37-48.386zm150.585 2.91l-24.483 51.36l28.955 43.885l24.922-44.08l-29.395-51.166zm204.453 135.962c-8.712 0-15.575 6.862-15.575 15.572s6.863 15.574 15.575 15.574s15.572-6.863 15.572-15.573s-6.86-15.572-15.572-15.572zM63.2 278.58c-8.71 0-15.573 6.864-15.573 15.574s6.862 15.573 15.574 15.573s15.573-6.862 15.573-15.573s-6.86-15.574-15.572-15.574zm130.33 17.842c18.812 0 34.26 15.45 34.26 34.262c0 18.81-15.448 34.26-34.26 34.26c-18.813 0-34.262-15.45-34.262-34.26s15.45-34.262 34.26-34.262zm131.234 0c18.812 0 34.26 15.45 34.26 34.262c0 18.81-15.448 34.26-34.26 34.26c-18.813 0-34.262-15.45-34.262-34.26s15.45-34.262 34.262-34.262m-131.235 18.69c-8.713 0-15.573 6.86-15.573 15.572c0 8.71 6.86 15.574 15.572 15.574c8.71 0 15.572-6.864 15.572-15.574s-6.86-15.573-15.573-15.573zm131.234 0c-8.712 0-15.573 6.86-15.573 15.572c0 8.71 6.862 15.574 15.574 15.574s15.574-6.864 15.574-15.574s-6.862-15.573-15.574-15.573z\"/>", "laurels": "<path fill=\"currentColor\" d=\"M234.7 18.05c-21 .2-38.8 2.5-62 10.2c-4.1 2-8.2 4.1-12.2 6.2c.8 5.26 3.2 10.77 5.5 14.7c-4.9 4.2-9.6 8.4-14.1 12.8c-3.7-5.5-6.6-11.4-8.3-17.4c-14.2 9.2-27.7 19.6-40.1 31.4c1.9 9.5 9.2 18.21 15.2 24.15c-3.7 5.2-7.2 10.4-10.5 15.7c-8.22-7.2-15.12-15.5-19.32-24.65C74.97 108.1 61.92 126 53.08 142.3c5.29 13 19.01 22.7 29.8 28.4c-2 6.1-3.7 12.2-5.1 18.4c-13.5-6.4-26.3-15.7-34.5-26.6c-8.7 20.1-14.7 40.7-18.2 61.4c9.63 15.5 30.57 22.9 46 25.9q.15 9.6.9 19.2c-17.79-2.7-37.26-9.6-49.9-20.4c-1.6 22.3-.5 44.5 3.4 66.2c15.25 13.7 41.14 15.3 58.6 13.7c2 6.1 4.1 12.2 6.5 18.1c-18.61 4.5-43.29 1.1-59.3-6.2c6.6 23.7 16.4 46.4 29.2 67.4c19.33 8.6 44.52 3.6 61.72-2.5c3.7 5.3 7.6 10.5 11.6 15.5c-17.8 9.5-39.9 11.5-57.52 10.1c12.3 16.3 26.62 31.2 42.72 44.4c4.9 1.1 10.5 1.1 16.7.3c11.7-1.7 25.2-7 37.9-14.7c16.7 13.5 34.9 24.7 54.1 33.1l7.5-17.2c-16-6.9-31.3-16.2-45.6-27.3c13.3-10.9 24.3-24 30.2-36.5c4.7-9.7 6.3-18.4 4.5-26.3c-10.7-5.7-20.6-12.5-29.5-20.3c-7.8 20.8-26.4 36.1-43.5 46c-4-4.9-7.9-9.9-11.6-15c16.8-9.8 39.9-27.5 39.1-47.1c-8.9-10.3-16.6-21.8-22.9-34.1c-12 14-30.7 22.5-46.5 26.7c-2.4-5.8-4.6-11.6-6.6-17.6c16.8-5.2 37.9-13 44.1-29.7c-4.3-11.5-7.5-23.6-9.7-36c-13.8 8.4-32 11.1-46.32 10.9c-.6-6.2-1-12.4-1.2-18.7c15.52-.6 33.92-2.5 44.92-14.3c-.8-12.6-.5-25.5.9-38.5c-13.4 2.8-29 .3-40.42-3.2c1.3-6 2.9-12.1 4.8-18.1c12.82 3.2 27.12 6.7 38.82.8c2.7-13.6 6.7-27.3 12-40.8c-9.9-1.8-20.2-6.3-27.7-10.7c3.3-5.3 6.8-10.5 10.5-15.7c8.1 4.2 16.3 8.8 25.2 8.4c5.7-11.6 12.3-22.65 19.5-32.75c-5.1-2.7-10-6.4-14.4-10.6c4.4-4.3 9.1-8.5 13.9-12.7c3.8 3.54 8 6.18 12.3 8.2c15.9-18.6 35.9-36.23 49-53.8zm38.4 0c15.4 20.75 33.8 35.63 48.9 53.7c4.6-1.76 9.1-5.23 12.3-8.1c4.9 4.2 9.5 8.4 13.9 12.7c-4.4 4.2-9.2 7.9-14.4 10.6c7.3 10.1 13.9 21.05 19.6 32.65c9-.1 18.4-4.4 25.2-8.4c3.7 5.2 7.2 10.4 10.4 15.7c-8.8 5.9-18.2 9.6-27.6 10.7c5.3 13.5 9.3 27.2 12 40.8c12.3 5.4 27.3 2.7 38.7-.8c1.9 6 3.5 12.1 4.9 18.1c-14.2 3.4-27.3 6.2-40.4 3.3c1.4 12.9 1.6 25.8.8 38.5c11.4 12.3 30.2 14.4 44.9 14.2c-.2 6.3-.5 12.5-1.2 18.7c-17.1-.5-32.8-2.5-46.3-10.9c-2.1 12.4-5.3 24.5-9.6 36.1c8.2 17.4 27.8 25.3 44.1 29.6c-2 6-4.2 11.8-6.6 17.6c-18.5-5.6-34.9-13-46.6-26.7c-6.3 12.4-13.9 23.8-22.9 34.1c1.5 22.4 22.4 37.8 39.2 47.1c-3.7 5.1-7.6 10.1-11.6 15c-19-11.8-36.6-25.8-43.5-46c-9 7.8-18.8 14.6-29.6 20.3c-1.8 7.9-.1 16.6 4.5 26.3c6 12.5 17 25.6 30.3 36.5c-14.3 11.1-29.6 20.4-45.6 27.3l7.4 17.2c19.3-8.4 37.4-19.6 54.1-33.2c12.7 7.8 26.2 13.1 38 14.8c6.2.8 11.8.8 16.7-.3c16.1-13.2 30.4-28.1 42.7-44.4c-18 1.7-37.9-2.3-56.5-9.7c-.3-.1-.7-.3-1.1-.4c4.1-5 7.9-10.2 11.7-15.5c18.2 7.8 43.7 11.7 61.6 2.5c12.8-21 22.6-43.7 29.2-67.4c-.4.2-.8.4-1.2.5c-20.5 6.4-40.1 7.6-58.1 5.7c2.4-5.9 4.5-12 6.5-18c19.1 1.7 45.2.1 58.6-13.8c3.9-21.7 5.1-43.9 3.4-66.2c-14.4 10.7-34.9 17.9-49.9 20.4c.5-6.4.9-12.8 1-19.2c16.8-4.8 37.9-10 45.9-25.9c-3.5-20.7-9.5-41.3-18.2-61.4c-9.4 11.6-23.1 21-34.4 26.5c-1.5-6.1-3.2-12.2-5.2-18.3c12-7.4 25.1-15.3 29.9-28.4c-10.1-18.7-22.2-35.8-35.9-51.05c-4.2 9.05-11.1 17.45-19.2 24.65c-3.3-5.3-6.8-10.5-10.6-15.7c6.2-7.17 14.2-14.71 15.2-24.15c-12.4-11.8-25.8-22.2-40-31.4c-1.8 6-4.7 11.9-8.3 17.4c-4.5-4.4-9.2-8.6-14.1-12.8c2.7-4.82 4.7-9.62 5.4-14.7c-4-2.1-8.1-4.2-12.2-6.2c-24.7-8.2-43.3-10.3-66.2-10.2\"/>", "feathered-wing": "<path fill=\"currentColor\" d=\"M22.472 28.76c107.552 68.108 207.02 121.53 322.01 133.68c40.707 4.3 47.814 34.94 31.675 70.102c-26.52 57.774 16.43 143.547 112.342 195.465c-5.983 27.987-46.316 51.545-71.16 43.272c-20.682-43.168-52.9-88.738-87.806-76.376c-71.394 25.286-144.915 30.663-194.836 3.448c66.227-8.987 129.273-26.595 184.8-54.342C219.18 359.013 100.407 359.4 55.4 309.038c91.057 3.638 164.862-5.6 247.26-26.224C192.912 272.707 72.247 252.64 38.277 185.35c80.977 25.247 189.57 34.646 263.032 35.158C186.86 191.675 32.936 112.722 22.47 28.76z\"/>", "round-bottom-flask": "<path fill=\"currentColor\" d=\"m196.336 18.547l39.486 92.598c15.428 5.19 30.466 4.96 46.135.003l34.246-92.6H196.336zM163.73 35.12l4.58 12.55c8.285 22.705 21.58 45.92 28.958 67.684c7.376 21.764 9.1 40.382-3.14 57.646c-13.68 19.295-38.588 39.036-60.622 62.426S91.95 286.95 91.95 323.506c0 90.996 73.863 165.607 164.91 165.607s165.607-74.562 165.607-165.607c0-36.353-18.633-64.975-40.346-88.727s-46.847-43.572-62.23-62.305c-9.18-11.176-8.083-34.136-.88-58.948c7.202-24.812 19.265-50.037 25.908-65.34l5.67-13.066H330l-32.982 89.187c-4.628 21.963-4.8 43.92 8.43 60.03c17.494 21.302 42.586 40.852 62.88 63.052c20.295 22.198 35.45 46.107 35.45 76.116c0 80.852-66.064 146.92-146.92 146.92c-80.853 0-146.22-66.015-146.22-146.92c0-29.948 15.754-53.275 36.47-75.266c20.72-21.99 46.04-41.55 62.263-64.43c16.084-22.685 13.952-48.6 6.29-72.304l-24.262-56.893c-.116-.265-.242-.538-.357-.802h.017l-7.97-18.69zm93.225 202.234c-29.526 0-56.244 4.575-74.752 11.5c-9.254 3.462-16.414 7.55-20.732 11.37c-3.928 3.476-5.263 6.203-5.474 8.42h-.267c0 15.347 7.808 29.99 20.916 41.887c-.505-.217-1.025-.427-1.523-.65c-10.727-4.78-19.682-10.378-26.387-16.952c-2.23-2.187-4.24-4.532-5.937-7.02c-7.48 12.14-12.415 25.588-12.415 41.14c0 69.77 56.745 127.132 126.517 127.132s127.13-57.36 127.13-127.13c0-15.723-4.923-29.484-12.39-41.93c-1.802 2.782-4 5.39-6.466 7.808c-6.705 6.574-15.66 12.17-26.387 16.953c-.444.198-.908.385-1.356.58c13.06-11.885 20.837-26.5 20.837-41.817h-.354c-.21-2.216-1.546-4.943-5.475-8.418c-4.317-3.82-11.477-7.91-20.73-11.37c-18.51-6.926-45.23-11.5-74.755-11.5z\"/>", "book-cover": "<path fill=\"currentColor\" d=\"m102.53 26.063l90 345.75l289.22 23.25l-90.03-345.72zm-18.968 1.406c-30.44 11.894-55.62 53.07-49.687 75.28l3.25 11.813c.654-1.722 1.345-3.44 2.063-5.157C49.102 85.688 65.734 62.636 89.56 50.5l-6-23.03zM94.44 69.187c-16.66 10.016-29.916 28.1-38 47.437c-5.2 12.44-8 25.417-8.75 36.25v.03L112.56 388.5c.305-.572.593-1.148.907-1.72c10.585-19.223 27.804-37.623 51.06-48.405L94.438 69.187zM154 107.968l239.78 16.188l-1.28 18.625l-239.75-16.155L154 107.97zm46.03 34.407l5.657 8.875l14.188 22.313l39.03-15.25l7.595-2.938l3.97 7.094l16.28 29.124l4.313 7.72l-7.438 4.717c-10.267 6.524-17.392 12.284-21.75 16.782c-3.03 3.13-4.247 5.232-4.906 6.594c1.38.303 3.433.577 6.624.28c18.268-1.69 56.285-19.964 79-61.592l5.47-10.03l8.748 7.374l46 38.812l11.532 9.72l-13.844 6l-33.28 14.374c5.447 4.925 11.436 5.916 18.436 5.406c9.95-.724 21.427-6.07 29.125-11.063l10.158 15.657c-9.41 6.1-22.867 12.934-37.938 14.03c-15.07 1.098-32.27-5.296-42.594-23.155l-5.25-9.095l9.625-4.156l30.44-13.157l-26.033-22c-25.716 40.294-62.68 59.168-87.843 61.5c-6.78.628-12.945.26-18.594-2.688c-5.65-2.95-9.984-10.6-9-17.406s4.838-12.4 10.688-18.44c4.385-4.526 10.612-9.367 17.875-14.436l-8.188-14.656L219.5 193.75l-7.156 2.78l-4.125-6.468L196 170.875c-6.308 7.158-9.485 14.528-9 21.406c.654 9.28 7.854 21.054 30.594 33.69l-9.094 16.343c-25.688-14.273-38.877-31.016-40.125-48.72c-1.248-17.703 9.393-33.013 23.5-44.562l8.156-6.655zm-5.968 118.188l239.782 16.156l-1.25 18.655l-239.78-16.188l1.25-18.625zm-24.75 96.25c-17.637 9.072-31.065 23.708-39.468 38.968c-4.49 8.153-7.307 16.452-8.72 23.876l11.626 42.156l1.688.157c-3.824-27.514 11.358-60.383 41.187-80.97zm26.22 34c-32.403 17.28-46.273 52.303-41.657 72.78l289.78 24.532c-5.298-7.743-8.625-17.827-8.592-28.313l-22.47-9.03l46.626-7.313l-13.69-13.064c5.552-6.838 13.54-12.915 24.47-17.53l-274.47-22.063z\"/>", "diploma": "<path fill=\"currentColor\" d=\"M440.41 67.996C305.221 82.672 154.69 102.263 24.955 128.82l41.068 278.137c84.113-17.286 175.36-32.728 265.59-45.207a405 405 0 0 0-4.63-19.385C245.851 354.53 163.671 369.2 90.36 385.582l-9.457 2.113l-34.42-233.98l-1.199-8.162l8.028-1.903c117.04-27.75 246.945-46.473 361.992-55.459l8.101-.632l42.905 236.183l-9.498 1.131a4251 4251 0 0 0-36.885 4.574a515 515 0 0 0 5.328 20.397c20.837-2.417 41.486-4.672 61.789-6.701zm-31.794 38.846c-109.549 8.936-231.99 26.686-343.111 52.513L95.9 365.988c67.613-14.83 141.885-28.138 215.711-39.42c-8.203-8.985-12.553-20.468-13.465-32.668c-1.029-13.772 7.132-25.138 16.83-33.238c9.699-8.1 21.523-13.738 32.178-16.762c8.076-2.291 17.439-3.63 26.91-3.377a80 80 0 0 1 9.465.809c12.549 1.849 25.402 7.232 32.063 19.29c8.874 16.064 8.83 34.87 3.006 50.94a4203 4203 0 0 1 26.601-3.328zM173.4 172.346l2.631 17.804l-73.998 10.926l-2.629-17.805zm112.774 40.562l3.015 17.744l-176.535 29.989l-3.013-17.745zm-40.02 42.744l3.002 17.746l-130.05 22.008l-3.002-17.746zm124.649 2.895c-6.602.12-13.295 1.125-18.733 2.668c-8.206 2.329-18.358 7.251-25.554 13.262c-7.196 6.01-10.85 12.302-10.418 18.082c.841 11.258 4.644 19.335 12.982 25.699s22.136 10.986 43.193 11.719c11.576.402 21.654-7.628 27.588-20.147s6.623-28.477-.021-40.506c-2.916-5.279-9.587-8.808-18.934-10.185a59 59 0 0 0-7.283-.588a72 72 0 0 0-2.82-.004m32.095 77.205c-8.366 7.734-19.065 12.635-31.25 12.21c-9.477-.329-17.995-1.37-25.625-3.11c11.987 47.995 15.644 99.063 19.436 146.17c12.367-8.327 22.462-19.54 28.582-36.221l4.924-13.422l9.973 10.244c12.052 12.381 25.366 19.027 39.718 24.55c-14.655-44.078-34.119-92.013-45.758-140.421\"/>", "spiked-mace": "<path fill=\"currentColor\" d=\"m246.47 16.29l43.774 85.93l40.65-42.927zm179.84 23.823l-13.472 13.47l46.807 46.808l13.48-13.46zm-52.42.95L113.88 315.656l81.65 81.653L471.808 138.98L373.89 41.06zm-3.097 50.57c12.955 0 25.912 4.916 35.742 14.746c19.66 19.66 19.66 51.82 0 71.48c-19.66 19.662-51.822 19.662-71.482 0c-19.66-19.66-19.66-51.82 0-71.48c9.83-9.83 22.785-14.747 35.74-14.747zM167.367 104.97l42.176 82.48l38.86-41.044zm203.426 5.235c-8.134 0-16.266 3.13-22.525 9.39c-12.52 12.518-12.52 32.533 0 45.05c12.518 12.52 32.534 12.52 45.052 0c12.52-12.517 12.52-32.532 0-45.05c-6.26-6.26-14.394-9.39-22.527-9.39M286.88 177.14c12.524.03 25.056 4.813 34.57 14.327c19.026 19.027 19.13 50.124.146 69.107s-50.08 18.88-69.108-.148c-19.027-19.027-19.13-50.124-.146-69.108c9.49-9.49 22.01-14.21 34.537-14.18zm166.58 4.58l-43.43 40.608l86.58 44.102zM88.927 194.88l39.957 77.75l36.445-38.487l-76.402-39.264zm197.926.83c-7.704-.02-15.394 2.922-21.295 8.823c-11.804 11.803-11.776 30.756.146 42.678c11.923 11.923 30.875 11.953 42.678.15c11.804-11.804 11.777-30.756-.146-42.678c-5.96-5.962-13.68-8.95-21.382-8.97zm-84.237 67.6c12.01.068 24.032 4.693 33.164 13.825c18.263 18.264 18.496 48.085.324 66.258c-18.173 18.172-47.994 17.94-66.258-.325c-18.264-18.264-18.497-48.085-.325-66.257c9.088-9.086 21.085-13.57 33.095-13.5zm163.38.194l-41.893 39.17l83.843 42.873zM202.55 281.88a27.65 27.65 0 0 0-19.814 8.145c-10.942 10.943-10.884 28.62.325 39.83c11.21 11.207 28.886 11.265 39.83.323c10.94-10.943 10.883-28.62-.326-39.828c-5.604-5.605-12.825-8.42-20.013-8.47zm75.343 64.003l-39.666 37.088l79.8 41.01l-40.134-78.097zm-158.784 1.43L18.93 447.493V494.9h45.648l101.13-100.988l-46.6-46.6z\"/>", "dragon-orb": "<path fill=\"currentColor\" d=\"M256 41C154.8 41 73 122.8 73 224c0 4.1.15 8.2.41 12.2c8.57 20.8 19.53 42 25.89 64.9c-30.17-148.4 58.1-237.91 155-237.59c24.6.1 49.6 5.91 73.5 17.99c0 0-61.7-7.83-134.3 39.2l6.6 19.9c11.8 35.4 29 65.6 29.7 105.6c2.6 2.4 4.7 4.5 7.3 7l-1 4.7c-6.8 34.7-2.3 73.4 8.4 105.1c10.2-15.1 21.6-39.3 24.5-58.9c.1-4 3.6-6.3 6.4-8.3c8.2-39.7 39-75.6 61.1-107.7l15.1-21.9l1.3 26.6c1.7 37 9.7 81.7 4.1 122.9l3.1 4.3l-2.6 4.9c-8.3 15.5-12.7 33.5-14.7 49.3c20.1-19.7 38.4-40.3 51.8-59.1c2.7-16.7 10.9-32.7 19.8-48.1c8.5-15 17.9-29.6 24.6-43.4c-.2-101-81.9-182.6-183-182.6m-63 80c-7.2 4.7-14.6 10-22 15.9c-39.4 31.2-60.7 143.7-66 174.8c14.1 21.1 23.3 42.4 47 59.9c4.4-38.6-.9-80.8-6.8-121.1l-.8-5.4c2.2-1.5 4.5-3.4 6.6-4.7c1.4-34.1 15.8-68.5 32.6-101.1zm-2.6 45.4c-10 21.7-17.5 43.4-20.3 64c4.7-1.6 9.7-2.7 15.1-2.9c8.1-.3 16.6 1.4 25.5 5.7c-2.9-22.8-11.5-43.5-20.3-66.8m146.3 52.5c-15.8 22.3-31.5 45.1-39.6 67.1c7-1.3 14.1-1 20.8.7c8.1 2.1 15.6 6.1 22.5 11.5c1.3-25.3-1.4-52.8-3.7-79.3m-287.33 4.6c-11.5 28.9-17.48 59.9-10.92 87.4c9.79-11.4 24.63-19.2 38.5-18.7c-8.27-21.8-20.26-44.3-27.58-68.7m400.03 19.1c-12.3 23.1-28.3 44.2-35.3 68.3c15.5-.5 32.8-2.6 45.3 5.8c2.2-23.1-3.2-49.3-10-74.1m-285.6 10.9c2.5 17.1 4.8 34.7 6.3 52.4c9.6-2.2 19.5 0 29.2.9l-2 18c-9.1-1-20.6-1.9-25.9-.4c.4 8.7.5 17.4.2 26.1c11-2.4 23.4-1 33.4 1.7l-4.8 17.4c-13.5-3.8-22.6-3.1-29.8-.1c-.6 6.4-1.5 12.7-2.6 19l-2.3 12.5l-11.1-6.3c-40.7-23.3-51.7-56.1-68.69-79.3c-13-15.1-36.87 6-38.5 19.5c10.66 13.6 18.58 26.2 24.76 37.7c5.88-6.7 13.33-13 23.9-16.2l5.13 17.2c-8.88 2.6-14.31 8.8-20.29 17.1c8.45 18.1 12.91 36.4 22.09 52.3h303c1.9-4.7 3.5-9.4 5-14.4c-9.2-4.3-20.4-7.1-38.2-9.5l2.4-17.8c17.3 2.4 30 5.3 40.8 9.9a526 526 0 0 1 4.2-13.9c-6.9-4.1-16.1-8-27.6-11.4l5-17.2c11.1 3.2 20.7 6.9 28.8 11.4c6-14.6 14.5-29.6 28-44.3c-10.4-11.6-39.4-6.9-48.4-5.6c-18.3 25-34.3 43.1-67.1 72.2l-14.4 12.8c-.8-15.3-.9-32.4.9-45.7c-5.8-4.6-19.5-9.1-32.1-9.4l.4-18c12.6.2 25.2 2.9 35.4 8.3c2.3-9.4 5.6-19.1 10-28.4c-7.7-9.2-16.8-15.6-25.5-17.9c-9.3-2.4-18.1-1.1-27.3 6.2c-5.4 30.3-22.3 62.1-38.2 77.1l-9.4 8.8l-5.1-11.8c-15.4-35.8-22.9-81.7-15.7-124.8c-19.7-15.7-33.7-19-53.9-6.1m-63 207.5l-19.98 30H431.2l-20-30z\"/>", "crystal-ball": "<path fill=\"currentColor\" d=\"M254.563 20.75c-42.96 0-85.918 16.387-118.688 49.156c-65.54 65.54-65.852 172.15-.313 237.688c65.54 65.54 172.15 65.226 237.688-.313c65.54-65.538 65.54-171.835 0-237.374c-32.77-32.77-75.728-49.156-118.688-49.156zm-.157 18.47a149.3 149.3 0 0 1 74.313 19.968c-13.573-3.984-26.266-2.455-34.22 5.5c-14.437 14.437-7.796 44.485 14.813 67.093c22.608 22.61 52.625 29.22 67.062 14.782c8.523-8.522 9.706-22.468 4.594-37.125c36.352 57.684 29.586 134.6-20.69 184.875c-29.158 29.16-67.353 43.773-105.56 43.813c9.436-2.3 17.762-6.732 24.436-13.406c28.885-28.886 15.64-88.954-29.594-134.19c-45.234-45.233-105.302-58.51-134.187-29.624c-4.052 4.052-7.266 8.723-9.688 13.875c3.092-33.537 17.473-66.222 43.157-91.905c29.198-29.2 67.384-43.737 105.562-43.656zM386.97 319.28c-.205.206-.39.422-.595.626c-72.78 72.78-191.252 73.155-264.03.375c-.278-.275-.54-.565-.814-.842c-11.987 9.483-18.81 20.384-18.81 32c0 36.523 67.315 66.125 151.343 66.125s152.093-29.6 152.093-66.125c0-11.68-6.97-22.637-19.187-32.157zm39.717 54.564c-22.225 32.29-91.192 55.906-172.625 55.906c-81.172 0-149.954-23.46-172.406-55.594c-12.638 11.3-19.72 24.052-19.72 37.563c.002 46.928 85.546 85.03 192.064 85.03s192.97-38.1 192.97-85.03c0-13.637-7.313-26.498-20.283-37.876z\"/>", "musical-notes": "<path fill=\"currentColor\" d=\"M98.05 18.54c-11.46-.08-23.59 1.28-36.08 3.99L130.1 261.1c-14.2-5.1-31.18-6.2-48.09-3.2c-39.17 6.9-67.15 33.8-62.52 59.8c4.64 26.1 40.14 41.7 79.33 34.7c39.08-6.9 67.08-33.7 62.38-59.8c-22.1-80.8-44.4-163-66.39-244.21c50.69 3.59 72.59 31.58 90.59 60.31c-.5-62.33-37.7-89.81-87.35-90.16m310.65 30.7c-13.9.1-28.8 2.59-44.1 7.22l87.1 232.44c-14.6-3.9-31.6-3.7-48.3.7c-38.4 10-64.2 39-57.5 64.6c6.7 25.7 43.4 38.3 81.8 28.2c38.5-10 64.2-39 57.5-64.6c-28.6-78.8-57.3-158.9-85.8-238.2c50.8-.5 74.9 25.7 95.2 52.9c-5.2-58.55-40.4-83.61-85.9-83.26M258.4 163.5l1.8 248.1c-12.3-8.6-28.4-14.3-45.6-15.9c-39.4-3.8-73.7 14.5-76.2 41c-2.5 26.3 27.7 50.8 67.1 54.5c39.7 3.9 73.7-14.5 76.3-40.9c.2-83.8.8-168.9 1.3-253.1c47.9 17 61.6 49.8 71.2 82.4c19.9-74.1-27.9-112.3-95.9-116.1\"/>", "gems": "<path fill=\"currentColor\" d=\"m303.2 19.338l-161.966 93.51l93.512 161.966l161.967-93.51l-4.674-8.093l-4.874-8.44l-4.127-7.54l-.188.07zm-20.62 33.486l-50.27 90.14c-19.184-7.687-37.887-17.28-56.165-28.69zm19.914 2.664l63.235 109.528c-40.568 2.1-78.993-3.29-115.658-15.536l52.422-93.992zm-251.61 25.68L23.032 167.99l74.302 51.123l27.854-86.822l-5.723-3.936l-68.578-47.186zm10.118 29.646l32.295 22.22l-44.233 14.99zm385.836 22.33l-46.143 17.418l9.06 16.557l20.165-7.614l2.992 43.463l-39.94 15.077l-.878-12.748l-18.016 10.4l1.977 28.71l76.457-28.865l-5.674-82.402zm-270.55 3.045c31.896 18.617 65.316 32.12 100.267 39.964l-39.52 65.25L176.29 136.19zm-76.604 14.414l-12.467 38.863l-33.73-23.207zm196.437 29.318c19.028 3.07 38.496 4.478 58.403 4.158l-93.675 54.084l35.273-58.242zM21.187 224.744l1.96 14.336l21.672 158.522l167.026 49.484l-1.994-14.59l-23.522-12.463L79.99 388.53l59.563-26.098l34.398-54.528l6.943 50.77l16.082-20.33l-8.766-64.114zm22.435 26.14l121.497 35.997l-38.314 60.733l-66 28.92l-17.182-125.65zm313.064 5.206l-88.914 23.824l-1.916 2.395l-89.266 111.594l197.365 102.963l118.662-187.66l-135.93-53.117zm-13.6 22.988l31.3 55.317l-86.09 22.673l2.505-63.978zm21.582.193l88.18 34.46l-59.778 15.743zm-93.035 25.734l-2.232 57.04l-54.978 14.48zm184.313 27.234l-73.545 116.31l13.94-100.61zm-79.185 20.856L362.762 454.11l-67.342-79.594l81.338-21.422zM275.402 379.79l67.532 79.817l-124.325-64.86l56.792-14.958z\"/>", "pointy-hat": "<path fill=\"currentColor\" d=\"M416.125 42.406c-57.576.457-104.863 25.804-144.813 64.875c-41.984 41.063-75 97.61-100 155.5c.78 4.503 3.06 8.946 7.094 13.658c5.158 6.024 13.183 12.113 23.188 17.593c20.01 10.962 47.79 19.545 75.5 24.47s55.505 6.21 75.156 3.438c9.825-1.386 17.538-3.91 21.813-6.563s4.916-3.957 4.812-6.625l.72-.03c-3.408-42.828-6-88.797.092-131.94c2.82-19.972 7.668-39.434 15.22-57.624c-31.573 31.44-62.918 65.425-86.844 94.72c35.418-70.2 86.2-121.398 141.125-168.97c-11.376-1.71-22.42-2.584-33.063-2.5zM155.21 238.994a407 407 0 0 0-13.334.131c-23.138.575-44.227 2.91-61.876 7.188c-23.532 5.703-40.466 14.888-48.78 26.03c-8.317 11.144-10.08 24.667-.97 45.532c32.86 75.263 117.185 130.26 207.844 148.594c90.66 18.33 186.108.147 242.28-66.75c13.59-16.185 15.297-29.312 9.938-43.22c-5.358-13.908-19.586-28.878-40.78-42.75c-14.745-9.65-32.683-18.737-52.75-27.03c1.506 22.59 3.555 44.877 5.124 65.967v.219c.607 11.402-5.49 21.585-14.344 27.938s-20.268 10.08-33.437 12.406c-26.337 4.654-60.026 3.398-93.344-2.188c-33.317-5.585-66.085-15.466-90.28-29.312c-12.097-6.923-22.145-14.85-28.875-24.47c-6.73-9.617-9.76-21.554-6.594-33.374l.095-.375l.125-.374c7.637-21.206 16.308-42.79 26.094-64.094a634 634 0 0 0-6.133-.068zm6.634 46.662A839 839 0 0 0 153.031 309c-1.595 6.246-.4 11.407 3.907 17.563c4.374 6.25 12.28 12.923 22.844 18.968c21.128 12.09 52.4 21.78 84.095 27.095c31.694 5.314 64.016 6.28 87 2.22c11.492-2.032 20.53-5.42 25.78-9.19c5.25-3.766 6.864-6.726 6.595-11.78c-.517-6.93-1.088-14.027-1.688-21.25c-7.448 4.03-16.47 6.367-26.718 7.813c-22.732 3.206-51.79 1.665-81.03-3.532c-29.242-5.196-58.5-14.055-81.22-26.5c-11.36-6.222-21.122-13.34-28.375-21.812a59 59 0 0 1-2.376-2.938z\"/>", "magic-hat": "<path fill=\"currentColor\" d=\"M167.549 17.846c-3.562-.026-7.259.705-10.854 2.134c-4.878 1.94-9.373 5.046-12.656 9.532c6.996 2.376 13.264 6.947 18.467 12.582c8.439 9.138 15.107 21.278 20.994 34.76c11.774 26.963 20.186 59.569 26.89 82.855l-17.294 10.98c-6.823-23.696-15.204-61.701-26.09-86.632c-5.443-12.466-11.573-23.093-17.723-29.752c-3.773-4.086-7.169-6.584-10.59-7.766c-.062 2.855.173 5.946.768 9.297l34.45 132.986l11.11-7.549c-15.51 20.854-22.763 48.394-17.09 76.33c4.77 1.78 12.532 3.724 22.05 5.254a24.6 24.6 0 0 1-.979-6.857c0-13.7 11.298-24.998 24.998-24.998S238.998 242.3 238.998 256c0 3.823-.881 7.457-2.447 10.713c5.974.184 12.04.289 18.129.289c6.945 0 13.898-.13 20.732-.37a24.65 24.65 0 0 1-2.41-10.632c0-13.7 11.298-24.998 24.998-24.998S322.998 242.3 322.998 256c0 2.276-.318 4.483-.9 6.586c9.232-1.493 16.887-3.333 21.996-5.149c5.657-28.281-2.24-56.193-18.543-77.134l12.539 8.52l34.45-132.987c.594-3.35.829-6.442.767-9.297c-3.421 1.182-6.817 3.68-10.59 7.766c-6.15 6.66-12.28 17.286-17.723 29.752c-10.886 24.931-19.267 62.936-26.09 86.632l-17.295-10.98c6.705-23.286 15.117-55.892 26.891-82.855c5.887-13.482 12.555-25.622 20.994-34.76c5.203-5.635 11.471-10.206 18.467-12.582c-3.283-4.486-7.778-7.591-12.656-9.532c-11.504-4.575-24.05-1.999-29.881 9.663l-.291.582l-.371.533c-6.573 9.448-13.422 29.492-19.54 51.847c-6.116 22.356-11.916 47.202-18.656 68.15L278 148l.121.082a85.3 85.3 0 0 0-22.758-3.084c-6.244 0-12.31.69-18.156 1.97l-11.773 3.788c-6.74-20.949-12.54-45.795-18.657-68.15s-12.966-42.4-19.539-51.848l-.37-.533l-.292-.582c-4.008-8.018-11.191-11.74-19.027-11.797m-11.494 173.812c-25.225 3.524-47.994 8.295-67.174 14.049c-21.113 6.334-37.932 13.888-48.815 21.607c-10.882 7.72-15.068 14.798-15.068 20.686s4.186 12.967 15.068 20.686s27.702 15.273 48.815 21.607C131.106 302.96 190.455 311.002 256 311.002s124.894-8.042 167.12-20.709c21.112-6.334 37.93-13.888 48.814-21.607c10.882-7.72 15.068-14.798 15.068-20.686s-4.186-12.967-15.068-20.686s-27.702-15.273-48.815-21.607c-19.18-5.754-41.95-10.525-67.174-14.049l-.898 3.469a114 114 0 0 1 4.762 13.492c40.753 7.985 64.6 20.218 64.677 33.178c-.066 16.233-37.3 31.018-95.76 38.025c-4.76.796-9.805 1.495-15.185 2.117c-17.736 2.054-38.345 3.06-58.861 3.06c-20.517 0-40.905-1.006-58.225-3.063c-6.741-.801-12.947-1.686-18.596-2.784c-55.497-7.277-90.295-21.665-90.345-37.355c.017-12.953 23.78-25.186 64.457-33.184a115 115 0 0 1 4.857-13.967zm-23.526 127.23l-2.172 30.42c80.14 19.168 162.952 22.654 251.286.005l-2.172-30.424c-36.348 6.451-78.462 10.11-123.471 10.11s-87.123-3.659-123.47-10.11zm-3.47 48.6l-7.95 111.293c.94.75 3.18 2.056 6.47 3.309c6.764 2.577 17.598 5.06 30.74 7.008c26.282 3.893 62.014 5.904 97.681 5.904s71.399-2.01 97.682-5.904c13.141-1.947 23.975-4.431 30.74-7.008c3.29-1.253 5.528-2.559 6.469-3.309l-7.946-111.248c-89.153 22.279-173.317 18.837-253.886-.045\"/>", "breastplate": "<path fill=\"currentColor\" d=\"M324.344 67.25c-44.475 19.314-91.03 25.953-136.656 1.938v39.53c45.86 22.493 90.487 21.026 136.656-.28zM133.72 74.22c-6.81.035-13.448.378-19.876 1c-3.125 24.06 6.117 52.095 24.625 73.78a161 161 0 0 0 19.53-15.72c-6.15-19.57-10.293-38.917-11.625-58.718c-2.14-.095-4.324-.27-6.438-.312c-2.082-.04-4.165-.042-6.218-.03zm245.343 0a249 249 0 0 0-6.22.03c-2.107.042-4.27.218-6.406.313c-1.33 19.8-5.475 39.148-11.625 58.718a161 161 0 0 0 19.532 15.72c18.507-21.685 27.75-49.72 24.625-73.78a218 218 0 0 0-19.908-1zM94.75 78.062c-13.698 2.862-26.024 7.367-36.406 13.593c-.193 29.268 13.016 59.952 33.156 77.22l-1.22 1.405c11.587-2.66 22.214-6.694 31.876-11.624c-19.18-23.47-29.492-52.762-27.406-80.594m323.313 0c2.086 27.83-8.227 57.123-27.407 80.593c9.663 4.93 20.29 8.964 31.875 11.625l-1.217-1.405c20.146-17.273 33.33-47.973 33.125-77.25c-10.376-6.215-22.686-10.704-36.375-13.563zm-377.657 28c-13.318 14.436-20.88 34.407-20.53 62.406c17.887 4.688 34.462 6.026 49.686 4.936c-16.07-18.11-26.396-42.29-29.156-67.344zm432 0c-2.76 25.052-13.084 49.234-29.156 67.343c15.225 1.09 31.8-.248 49.688-4.937c.35-28-7.214-47.97-20.532-62.407zm-133.72 16.406l-.873.436c-24.024 11.837-48.424 18.767-72.907 20.28v214.095c73.59-26.01 122.813-81.045 122.813-144.25c0-13.11-2.14-25.886-6.158-38.155c-17.663-9.017-32.466-20.5-44-32.063l-4.093-4.093l1.842-5.47a340 340 0 0 0 3.375-10.78zm-164.436.436a338 338 0 0 0 3.25 10.344l1.813 5.47l-4.063 4.093c-12.424 12.456-28.62 24.84-48.125 34.125c-3.644 11.637-5.563 23.723-5.563 36.093c0 63.404 50.45 118.71 124.657 144.595V143.28c-24.095-1.254-48.185-7.88-71.97-20.374zM157 326.72a202 202 0 0 0-16.5 15c22.033 17.485 50.57 35.567 79.5 43.374a153 153 0 0 1 16.78-16.313zm197.906 0l-79.78 42.06a153.4 153.4 0 0 1 17.218 16.814c29.006-7.38 57.734-25.302 80.062-42.844c-5.387-5.534-11.177-10.898-17.5-16.03m-226.97 28.905c-6.25 7.537-11.945 15.36-17.25 23.375c23.228 18.444 53.698 37.554 84.25 44.594c3.68-7.79 7.9-15.355 12.783-22.594c-30.46-9.71-58.2-28.08-79.782-45.375zm256.97 1.094c-21.83 17.33-49.757 35.53-80.312 44.874c4.804 7.193 8.967 14.706 12.594 22.437c30.588-6.498 61.223-25.386 84.78-43.874c-5.26-8.024-10.874-15.883-17.062-23.437M100.72 394.936c-5.853 9.823-11.394 19.87-16.97 30.032c28.236 27.185 59.256 42.295 95.28 45.78c2.33-10.074 5.165-19.994 8.657-29.656c-33.072-8.298-63.446-27.63-86.968-46.156zm311.186 1.22c-23.8 18.54-54.345 37.583-87.5 45.406c3.415 9.513 6.18 19.277 8.47 29.187c36.024-3.485 67.044-18.595 95.28-45.78c-5.346-9.746-10.664-19.378-16.25-28.814z\"/>", "chest-armor": "<path fill=\"currentColor\" d=\"M156.7 25.83L89 39.38c-.1 58.57-1.74 119.32-43.49 167.22C104.4 246.5 189 260.7 247 248.8v-99L108.3 88.22l7.4-16.44L256 134.2l140.3-62.42l7.4 16.44L265 149.8v99c58 11.9 142.6-2.3 201.5-42.2c-41.8-47.9-43.4-108.65-43.5-167.22l-67.7-13.55c-12.9 13.88-20.6 28.15-32.9 40.53C308.9 79.78 289.5 89 256 89s-52.9-9.22-66.4-22.64c-12.3-12.38-20-26.65-32.9-40.53M53.88 232.9C75.96 281 96.07 336.6 102.7 392.8l65 22.8c4.2-52.7 28.2-104 63.7-146.1c-55.1 6.3-122.7-5.8-177.52-36.6m404.22 0c-54.8 30.8-122.4 42.9-177.5 36.6c35.5 42.1 59.5 93.4 63.7 146.1l65.2-22.9c6.6-56.8 26.6-111.8 48.6-159.8M256 269c-40.5 43.1-67.7 97.9-70.7 152.7l61.7 21.6V336h18v107.3l61.7-21.6c-3.1-54.8-30.2-109.6-70.7-152.7m151.7 143.4L297 451.1v18.8l110.2-44.1c.1-4.5.3-8.9.5-13.4m-303.3.1c.3 4.5.4 8.9.5 13.4l110.1 44v-18.7zM279 457.4l-23 8.1l-23-8v19.6l23 9.2l23-9.2z\"/>", "open-book": "<path fill=\"currentColor\" d=\"M149.688 85.625c-1.234.005-2.465.033-3.72.063c-33.913.806-75.48 10.704-127.25 33.718V362.78c60.77-28.82 106.718-37.067 144.22-33.092c33.502 3.55 59.685 16.66 83.562 31.187v-242.97c-23.217-17.744-50.195-30.04-85.97-32a185 185 0 0 0-10.843-.28zm211.968 0c-3.7-.016-7.322.088-10.844.28c-35.773 1.96-62.75 14.256-85.968 32v242.97c23.876-14.527 50.06-27.637 83.562-31.188c37.502-3.974 83.45 4.272 144.22 33.094V119.407c-51.77-23.014-93.337-32.912-127.25-33.72c-1.255-.028-2.486-.056-3.72-.06zm5.72 261.78c-1.038-.002-2.074.017-3.095.033c-4.808.075-9.43.37-13.905.843c-33.932 3.597-59.603 17.976-85.53 34.44v.28c-6.554-1.99-13.02-2.37-19.408-.97c-25.566-16.177-51.003-30.202-84.468-33.75c-5.595-.592-11.44-.883-17.564-.842c-32.04.213-71.833 9.778-124.687 35.937v42.53c60.77-28.823 106.714-37.067 144.218-33.092c18.545 1.965 34.837 6.845 49.75 13.28c-4.682 6.064-9.308 13.268-13.875 21.688h117.156c-5.93-8.22-11.798-15.414-17.626-21.56c14.996-6.503 31.39-11.43 50.062-13.408c37.503-3.974 83.448 4.27 144.22 33.094v-42.53c-53.16-26.31-93.115-35.863-125.25-35.97z\"/>", "book-pile": "<path fill=\"currentColor\" d=\"M341.79 95.5L65.54 166.379l127.84 58.11l276.025-72.64L341.789 95.5zm-1.577 18.984l74.858 33.059l-72.551 19.09l-77.258-32.916zm142.813 52.395L194.864 242.71l-3.057.805h-.002l-.041.01l-2.857-1.3L44.73 178.15l-.184-.092c-5.585-2.793-8.012-1.992-10.77.11c-2.757 2.1-5.515 6.88-6.275 12.956c-1.519 12.153 3.616 27.58 23.916 34.346l.412.139L193.338 288.5l173.235-45.588V212.45l76-18.345v28.806l42.173-11.097c-4.36-14.037-5.33-29.146-1.72-44.934zm-58.453 50.086l-40 9.656v103.186l21.947-21.948l18.053 12.498zm58.453 13.914l-40.453 10.646v45.385l42.173-11.098c-4.36-14.036-5.33-29.145-1.72-44.933M38.42 240.268c-1.803.036-3.177.782-4.642 1.898c-2.758 2.101-5.516 6.88-6.276 12.957c-1.519 12.153 3.616 27.579 23.916 34.346l.412.138L193.338 352.5l173.235-45.588v-45.387l-174.766 45.99l-146.62-65.161a62 62 0 0 1-4.802-1.874a8.3 8.3 0 0 0-1.965-.212m6.768 2.086l.021.008l-.279-.125zm437.838 52.525l-40.453 10.646v45.385l42.173-11.097c-4.36-14.037-5.33-29.146-1.72-44.934M38.42 304.268c-1.803.036-3.177.782-4.642 1.898c-2.758 2.101-5.516 6.88-6.276 12.957c-1.519 12.153 3.616 27.579 23.916 34.346l.412.138L193.338 416.5l173.235-45.588v-45.387l-174.766 45.99l-146.62-65.161a62 62 0 0 1-4.802-1.874a8.3 8.3 0 0 0-1.965-.212m6.768 2.086l.021.008l-.279-.125zm363.437 24.855l-38.863 38.863l68.834-18.115z\"/>", "vitruvian-man": "<path fill=\"currentColor\" d=\"M256 23c-70.045 0-132.915 30.997-175.646 80H63v22.514C37.756 162.755 23 207.67 23 256s14.756 93.245 40 130.486V489h386V386.486c25.244-37.241 40-82.157 40-130.486s-14.756-93.245-40-130.486V103h-17.354C388.916 53.997 326.045 23 256 23m0 18c58.943 0 112.296 23.66 151.113 62H104.887C143.704 64.66 197.057 41 256 41m-152.635 80h145.201c-2.774 1.54-5.432 3.983-7.859 7.396C236.169 134.778 233 144.303 233 155s3.17 20.222 7.707 26.604c4.538 6.38 9.876 9.396 15.293 9.396s10.755-3.015 15.293-9.396S279 165.697 279 155s-3.17-20.222-7.707-26.604c-2.427-3.413-5.085-5.855-7.86-7.396h145.202l-100.436 62h36.375l85.748-52.938c.225.312.455.62.678.932V201H277.562c-6.112 4.924-13.487 8-21.562 8s-15.45-3.076-21.563-8H81v-70.006c.223-.312.453-.62.678-.931L167.426 183H203.8zM63 161.098v189.804C48.92 322.287 41 290.08 41 256s7.92-66.287 22-94.902m386 0c14.08 28.615 22 60.822 22 94.902s-7.92 66.287-22 94.902zM81 223h136v244.47a213.5 213.5 0 0 1-57.34-19.185l39.34-59.01v-40.08l-59.615 87.508A215.8 215.8 0 0 1 81 381.006zm214 0h136v158.006a215.8 215.8 0 0 1-58.385 55.697L313 349.195v40.08l39.34 59.01A213.5 213.5 0 0 1 295 467.471zm-48 97h18v150.799a219 219 0 0 1-9 .201c-3.016 0-6.014-.079-9-.201zM81 409.729c23.202 26.386 52.264 47.494 85.148 61.271H81zm350 0V471h-85.148c32.884-13.777 61.946-34.885 85.148-61.271\"/>", "bow-arrow": "<path fill=\"currentColor\" d=\"M403.6,423.9 L385.8,430.8 L367.5,436.2 L348.8,440.2 L329.9,442.7 L310.9,443.7 L291.8,443.1 L272.8,441.0 L254.0,437.4 L235.6,432.4 L217.7,425.8 L200.3,417.9 L183.6,408.7 L167.6,398.1 L152.7,386.3 L138.6,373.4 L125.7,359.3 L113.9,344.4 L103.3,328.4 L94.1,311.7 L86.2,294.3 L79.6,276.4 L74.6,258.0 L71.0,239.2 L68.9,220.2 L68.3,201.1 L69.3,182.1 L71.8,163.2 L75.8,144.5 L81.2,126.2 L88.1,108.4 L147.7,134.2 L142.7,147.2 L138.8,160.5 L135.8,174.1 L134.0,187.9 L133.4,201.8 L133.7,215.8 L135.3,229.6 L137.9,243.3 L141.6,256.7 L146.3,269.8 L152.1,282.4 L158.8,294.6 L166.6,306.3 L175.2,317.2 L184.6,327.4 L194.8,336.8 L205.7,345.4 L217.4,353.2 L229.6,359.9 L242.2,365.7 L255.3,370.4 L268.7,374.1 L282.4,376.7 L296.2,378.3 L310.2,378.6 L324.1,378.0 L337.9,376.2 L351.5,373.2 L364.8,369.3 L377.8,364.3Z\"/><path fill=\"currentColor\" d=\"M86.7,115.4 L103.7,98.5 L413.5,408.3 L396.6,425.3Z\"/><path fill=\"currentColor\" d=\"M111.8,374.8 L352.2,134.4 L377.6,159.8 L137.2,400.2Z\"/><path fill=\"currentColor\" d=\"M304.1,114.6 L428.5,83.5 L397.4,207.9 L366.3,145.7Z\"/><path fill=\"currentColor\" d=\"M53.8,373.4 L155.6,333.8 L178.2,356.4 L138.6,458.2 L117.4,394.6Z\"/>", "quiver": "<path fill=\"currentColor\" d=\"M214.0,149.2 L355.0,200.5 L241.1,478.3 L122.7,435.2Z\"/><path fill=\"currentColor\" d=\"M231.9,155.7 L243.1,159.8 L273.9,75.2 L262.6,71.1Z\"/><path fill=\"currentColor\" d=\"M237.0,83.1 L282.0,35.6 L285.9,100.9 L270.5,84.6 L259.2,80.5Z\"/><path fill=\"currentColor\" d=\"M274.1,171.1 L285.4,175.2 L323.0,71.8 L311.8,67.7Z\"/><path fill=\"currentColor\" d=\"M286.1,79.7 L331.1,32.2 L335.0,97.5 L319.6,81.2 L308.3,77.1Z\"/><path fill=\"currentColor\" d=\"M316.4,186.5 L327.7,190.6 L354.4,117.3 L343.1,113.2Z\"/><path fill=\"currentColor\" d=\"M317.5,125.1 L362.4,77.6 L366.3,142.9 L351.0,126.7 L339.7,122.6Z\"/>"};
+function seeded(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+const ARCBM=[
+'.....bb....',
+'....s.bb...',
+'...s...b...',
+'..s.....b..',
+'.s......b.a',
+'aaaaaaaaaaa',
+'.s......b.a',
+'..s.....b..',
+'...s...b...',
+'....s.bb...',
+'.....bb....'];
+/* ---------- motor de pixel art: desenha formas em baixa resolução, sombreia com rampa de 4 tons e contorna ---------- */
+const OUT='#140c06';
+const MAT={
+  bronze:['#ffd9a0','#d08a4a','#a0602a','#6a3a16'],
+  prata:['#ffffff','#d6dae2','#9ea4ae','#5a606a'],
+  ouro:['#fff6b0','#ffd23a','#d89a12','#8a5a06'],
+  wood:['#c8905a','#94603a','#6e4428','#42260f'],
+  leather:['#c08050','#94502a','#6e381a','#3e1c0a'],
+  iron:['#cfcfd2','#94949a','#66666e','#3a3a42'],
+  steel:['#ffffff','#cdd5e0','#8f99aa','#505a6a'],
+  blackiron:['#82828e','#525260','#34343e','#18181e'],
+  mithril:['#ffffff','#d4eeff','#92c4ea','#4c7ca8'],
+  adam:['#a4aab8','#646a7a','#3e4250','#1e2028'],
+  rune:['#ffe0b0','#ff9a40','#d4581c','#6a2408'],
+  dragon:['#ffa486','#dc4630','#9e2016','#560a06'],
+  legend:['#fffbe0','#ffe36a','#f0b420','#9a6410'],
+  ivory:['#ffffff','#f6eedc','#dccfb2','#aa9c7c'],
+  parch:['#fff4d6','#ecd8a8','#cfb27a','#9a7a48'],
+  glass:['#ffffff','#d6eef6','#9cc8d8','#5a8aa0'],
+  flame:['#fffbd0','#ffd84a','#ff9a1c','#d04a0c'],
+  green:['#c8f0a0','#6cc04a','#3e8a2a','#1e4a12'],
+  red:['#ffa090','#d8402e','#981e14','#500a06'],
+  gem:['#ffffff','#ff7a8a','#d0203c','#6a0818']
+};
+function hexRGB(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
+function rgbHex(a){return '#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
+function mix(a,b,t){const A=hexRGB(a),B=hexRGB(b);return rgbHex(A.map((v,i)=>v+(B[i]-v)*t))}
+/* rampa a partir da cor da classe */
+function rampOf(c){return [mix(c,'#ffffff',.55),mix(c,'#ffffff',.18),c,mix(c,'#000000',.45)]}
+const ICP={};
+function iconPaths(k){if(!ICP[k])ICP[k]=[...(ICONS[k]||'').matchAll(/ d="([^"]+)"/g)].map(a=>new Path2D(a[1]));return ICP[k]}
+/* desenha um ícone do game-icons numa caixa */
+function icon(k,x,y,s,flip){return c=>{c.save();c.translate(flip?x+s:x,y);c.scale((flip?-1:1)*s/512,s/512);iconPaths(k).forEach(p=>c.fill(p));c.restore()}}
+/* layers: [{d:fn(ctx), m:rampa, sh:'v'|'flat'|'ball'|'h'}] -> canvas w x h */
+function sprite(w,h,layers,opt={}){
+  const N=w*h,id=new Int16Array(N).fill(-1);
+  const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;const tc=tmp.getContext('2d');
+  layers.forEach((L,li)=>{tc.clearRect(0,0,w,h);tc.fillStyle='#fff';tc.strokeStyle='#fff';L.d(tc);const a=tc.getImageData(0,0,w,h).data;
+    for(let i=0;i<N;i++)if(a[i*4+3]>=(L.th||110))id[i]=L.erase?-1:li});
+  const box=layers.map(()=>[w,h,0,0]);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const l=id[y*w+x];if(l<0)continue;const b=box[l];b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}
+  const out=document.createElement('canvas');out.width=w;out.height=h;const oc=out.getContext('2d');const img=oc.createImageData(w,h),p=img.data;
+  const at=(x,y)=>x<0||y<0||x>=w||y>=h?-1:id[y*w+x];
+  const put=(i,hex)=>{const c=hexRGB(hex);p[i*4]=c[0];p[i*4+1]=c[1];p[i*4+2]=c[2];p[i*4+3]=255};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x,l=id[i];
+    if(l<0){if(!opt.noOutline&&(at(x-1,y)>=0||at(x+1,y)>=0||at(x,y-1)>=0||at(x,y+1)>=0))put(i,OUT);continue}
+    const L=layers[l],R=L.m,b=box[l],bw=Math.max(1,b[2]-b[0]),bh=Math.max(1,b[3]-b[1]);
+    let k=2;
+    if(L.sh==='flat')k=2;
+    else if(L.sh==='ball'){const dx=(x-b[0])/bw-.35,dy=(y-b[1])/bh-.3,d=Math.hypot(dx,dy);k=d<.16?0:d<.42?1:d<.72?2:3}
+    else if(L.sh==='h'){const t=(x-b[0])/bw;k=t<.22?1:t<.7?2:3}
+    else{const t=(y-b[1])/bh;k=t<.3?1:t<.72?2:3}
+    /* luz de cima/esquerda, sombra embaixo/direita */
+    const up=at(x,y-1),lf=at(x-1,y),dn=at(x,y+1),rt=at(x+1,y);
+    if(up!==l||lf!==l)k=Math.max(0,k-1);
+    if(dn!==l||rt!==l)k=Math.min(3,k+1);
+    /* contorno interno onde encosta numa camada de baixo */
+    if(L.edge!==false&&l>0&&[up,lf,dn,rt].some(n=>n>=0&&n<l))k=3;
+    put(i,R[k]);
+  }
+  oc.putImageData(img,0,0);
+  if(opt.dots)opt.dots.forEach(([x,y,c])=>{oc.fillStyle=c;oc.fillRect(x,y,1,1)});
+  return out;
+}
+/* mostra o sprite ampliado sem borrar */
+function big(cv,s,cls){const c=document.createElement('canvas');c.width=cv.width*s;c.height=cv.height*s;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,c.width,c.height);if(cls)c.className=cls;return c}
+
+/* ---------- peças do salão ---------- */
+const shieldP=(x,y,w,h)=>c=>{c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h*.45);c.bezierCurveTo(x+w,y+h*.72,x+w*.78,y+h*.9,x+w/2,y+h);c.bezierCurveTo(x+w*.22,y+h*.9,x,y+h*.72,x,y+h*.45);c.closePath();c.fill()};
+const CREST_MAT=['wood','leather','bronze','iron','steel','blackiron','mithril','adam','steel','dragon','legend'];
+function crest(lv,cls,clsColor){
+  const W=60,H=58,sx=12,sy=8,sw=36,sh=44,L=[];
+  if(lv>=9)L.push({d:icon('feathered-wing',-2,9,28,true),m:lv>=10?MAT.legend:MAT.dragon,sh:'h'},{d:icon('feathered-wing',34,9,28),m:lv>=10?MAT.legend:MAT.dragon,sh:'h'});
+  if(lv>=7)L.push({d:icon('laurels',4,12,52),m:lv>=8?MAT.ouro:MAT.green});
+  L.push({d:shieldP(sx,sy,sw,sh),m:MAT[CREST_MAT[lv]]});
+  L.push({d:shieldP(sx+3,sy+3,sw-6,sh-6.5),m:rampOf(clsColor),sh:'ball'});
+  const es=sw-12;L.push({d:icon(CI[cls],sx+7,sy+7,es),m:[0,0,0,0].map(()=>mix(clsColor,'#000',.6)),sh:'flat',edge:false});
+  L.push({d:icon(CI[cls],sx+6,sy+6,es),m:lv>=4?MAT.ouro:MAT.ivory,sh:'v',edge:false,th:140});
+  if(lv>=6)L.push({d:icon('crown',W/2-9,-1,18),m:MAT.ouro});
+  const dots=[];const mt=MAT[CREST_MAT[lv]];
+  if(lv<=1)for(let yy=sy+4;yy<sy+sh*.45;yy+=3){dots.push([sx+1,yy,mt[0]],[sx+sw-2,yy,mt[0]])}
+  if(lv>=2&&lv!==8)[[sx+1,sy+1],[sx+sw-2,sy+1],[sx+1,sy+sh*.42|0],[sx+sw-2,sy+sh*.42|0],[W/2-1,sy+sh-3]].forEach(([x,y])=>dots.push([x,y,mt[0]]));
+  if(lv===8)for(let k=0;k<6;k++)dots.push([sx+1,sy+3+k*4,'#ffb040'],[sx+sw-2,sy+3+k*4,'#ffb040']);
+  if(lv===10)dots.push([W/2-1,sy+1,'#ff3050'],[W/2,sy+1,'#ff3050'],[W/2-1,sy+2,'#a00820'],[W/2,sy+2,'#a00820']);
+  const cv=sprite(W,H,L,{dots});
+  if(lv===5){const c=cv.getContext('2d');c.fillStyle=OUT;[[sx-2,sy+2],[sx+sw+1,sy+2]].forEach(([x,y])=>{c.fillRect(x,y,1,3);c.fillRect(x+(x<W/2?1:-1),y+1,1,1)})}
+  return cv;
+}
+function cup(metal){
+  return sprite(30,36,[
+    {d:c=>{c.beginPath();c.moveTo(15,1);c.bezierCurveTo(21,7,21,11,15,13);c.bezierCurveTo(9,11,9,7,15,1);c.fill()},m:MAT.flame,sh:'v'},
+    {d:icon('trophy-cup',1,7,28),m:MAT[metal]}
+  ]);
+}
+function brooch(metal,clsColor){
+  const g=rampOf(clsColor);
+  return sprite(30,36,[
+    {d:c=>{c.fillRect(13,0,4,4)},m:MAT[metal],sh:'flat'},
+    {d:c=>{c.beginPath();c.moveTo(15,3);c.bezierCurveTo(27,12,28,20,28,24);c.arc(15,24,13,0,Math.PI);c.bezierCurveTo(2,20,3,12,15,3);c.fill()},m:MAT[metal]},
+    {d:c=>{c.beginPath();c.ellipse(15,23,8.5,8.5,0,0,7);c.fill()},m:MAT.ivory,sh:'flat'},
+    ...[[15,8],[25,23],[15,34],[5,23]].map(([x,y])=>({d:c=>{c.beginPath();c.arc(x,y,2.2,0,7);c.fill()},m:g,sh:'ball'}))
+  ]);
+}
+function item(kind,metal,clsColor){
+  const g=rampOf(clsColor);
+  if(kind==='pote')return sprite(30,34,[
+    {d:icon('round-bottom-flask',1,2,28),m:MAT.glass},
+    {d:c=>{c.save();c.beginPath();c.rect(0,18,30,20);c.clip();icon('round-bottom-flask',1,2,28)(c);c.restore()},m:g,sh:'ball'},
+    {d:c=>{c.fillRect(13,0,4,4)},m:MAT.wood,sh:'flat'}]);
+  if(kind==='livro')return sprite(30,34,[{d:icon('book-cover',1,2,28),m:rampOf(clsColor)}]);
+  if(kind==='diploma')return sprite(30,34,[{d:icon('diploma',1,2,28),m:MAT.parch},{d:c=>{c.beginPath();c.arc(21,24,3.4,0,7);c.fill()},m:MAT.red,sh:'ball'}]);
+  if(kind==='maca')return sprite(30,34,[{d:icon('spiked-mace',1,3,28),m:MAT[metal]}]);
+  if(kind==='orbe')return sprite(30,34,[{d:icon('dragon-orb',1,3,28),m:MAT[metal]},{d:c=>{c.beginPath();c.arc(15,13,5.2,0,7);c.fill()},m:g,sh:'ball'}]);
+  if(kind==='alaude')return sprite(30,34,[{d:icon('lyre',1,3,28),m:MAT.wood}]);
+  return sprite(30,34,[{d:icon('gems',1,3,28),m:MAT[metal]}]);
+}
+function medal(cls,clsColor,s=22){const ring=[{d:c=>{c.beginPath();c.arc(s/2,s/2,s/2-1,0,7);c.fill()},m:MAT.bronze},{d:c=>{c.beginPath();c.arc(s/2,s/2,s/2-3.2,0,7);c.fill()},m:rampOf(clsColor),sh:'ball'}];
+  if(cls==='feiticeiro'){const c0=s/2;const bowD=c=>{c.save();c.translate(c0,c0);c.rotate(-Math.PI/4);c.lineWidth=2.2;c.beginPath();c.arc(-3.2,0,6,-1.15,1.15);c.stroke();c.restore()};
+    const strD=c=>{c.save();c.translate(c0,c0);c.rotate(-Math.PI/4);c.fillRect(-0.9,-5.4,1.3,10.8);c.restore()};
+    const arrD=c=>{c.save();c.translate(c0,c0);c.rotate(-Math.PI/4);c.fillRect(-6,-0.75,10,1.5);c.beginPath();c.moveTo(6.3,0);c.lineTo(2.6,-2.8);c.lineTo(2.6,2.8);c.closePath();c.fill();c.fillRect(-6.6,-2,1.6,4);c.restore()};
+    return sprite(s,s,[...ring,{d:strD,m:MAT.ouro,sh:'flat',edge:false,th:90},{d:bowD,m:MAT.ivory,sh:'v',edge:false,th:90},{d:arrD,m:MAT.ivory,sh:'flat',edge:false,th:90}])}
+  if(cls==='mago'){const o=Math.round((s-11)/2);return sprite(s,s,[...ring,{d:bm(HATBM,'#',o,o),m:MAT.ivory,sh:'v',edge:false,th:1},{d:bm(HATBM,'o',o,o),m:MAT.ouro,sh:'flat',edge:false,th:1}])}
+  return sprite(s,s,[...ring,{d:icon(CI[cls],s*.24+1,s*.24+1,s*.52),m:[0,0,0,0].map(()=>mix(clsColor,'#000',.6)),sh:'flat',edge:false},{d:icon(CI[cls],s*.24,s*.24,s*.52),m:MAT.ivory,sh:'v',edge:false,th:140}])}
+const CI={guerreiro:'crossed-swords',druida:'oak-leaf',mago:'pointy-hat',clerigo:'heraldic-sun',feiticeiro:'bow-arrow',bardo:'lyre'};
+/* ---------- desenhos feitos à mão, pixel por pixel ---------- */
+function bm(rows,ch,x0=0,y0=0){return c=>{rows.forEach((r,y)=>[...r].forEach((k,x)=>{if(ch.includes(k))c.fillRect(x0+x,y0+y,1,1)}))}}
+const NAVBM={
+ heroi:{rows:[
+  '......####......',
+  '.....######.....',
+  '.....######.....',
+  '......####......',
+  '.......##.......',
+  '..############..',
+  '.##############.',
+  '##..########..##',
+  '#...########...#',
+  '....########....',
+  '....########....',
+  '....###..###....',
+  '...###....###...',
+  '...##......##...',
+  '..###......###..',
+  '..##........##..'],L:[['#','ivory','v']]},
+ pecas:{rows:[
+  '..###......###..',
+  '.####......####.',
+  '.#####oooo#####.',
+  '.######oo######.',
+  '..#####oo#####..',
+  '..#####oo#####..',
+  '...####oo####...',
+  '...####oo####...',
+  '...####oo####...',
+  '...####oo####...',
+  '....###oo###....',
+  '...bbbbbbbbbb...',
+  '...##########...',
+  '....########....'],L:[['#','steel','ball'],['o','iron','flat'],['b','bronze','flat']],y:1},
+ taverna:{rows:[
+  '...ffff.fff.....',
+  '..fffffffffff...',
+  '.fffffffffffff..',
+  '..wwwwwwwwwww...',
+  '..bbbbbbbbbbbhh.',
+  '..wwwwwwwwwww..h',
+  '..wwwwwwwwwww..h',
+  '..wwwwwwwwwww..h',
+  '..wwwwwwwwwww..h',
+  '..wwwwwwwwwwwhh.',
+  '..bbbbbbbbbbb...',
+  '..wwwwwwwwwww...',
+  '..wwwwwwwwwww...',
+  '.bbbbbbbbbbbbb..'],L:[['w','wood','h'],['f','ivory','ball'],['bh','iron','flat']],y:1},
+ grimorio:{rows:[
+  '..ssrrrrrrrrrr..',
+  '..ssrgrrrrrrgrp.',
+  '..ssrrrrrrrrrrp.',
+  '..ssrrrrggrrrrp.',
+  '..ssrrrggggrrrp.',
+  '..ssrrggrrggrrp.',
+  '..ssrrrggggrrrp.',
+  '..ssrrrrggrrrrp.',
+  '..ssrrrrrrrrrrp.',
+  '..ssrrrrrrrrrrp.',
+  '..ssrgrrrrrrgrp.',
+  '..ssrrrrrrrrrrp.',
+  '...pppppppppppp.'],L:[['r','red','v'],['s','leather','flat'],['p','parch','flat'],['g','ouro','flat']],y:1},
+ trofeus:{rows:[
+  '...gggggggggg...',
+  'gg.gggggggggg.gg',
+  'g..gggggggggg..g',
+  'g..gggggggggg..g',
+  '.g.gggggggggg.g.',
+  '..gggggggggggg..',
+  '....gggggggg....',
+  '.....gggggg.....',
+  '......gggg......',
+  '.......gg.......',
+  '.......gg.......',
+  '.....gggggg.....',
+  '....bbbbbbbb....',
+  '....bbbbbbbb....'],L:[['g','ouro','ball'],['b','wood','flat']],y:1}
+};
+function navIcon(k,act){const B=NAVBM[k];return sprite(18,18,B.L.map(([ch,m,sh])=>({d:bm(B.rows,ch,1,1+(B.y||0)),m:MAT[m],sh,th:1})))}
+const HATBM=['.....#.....','....##.....','....###....','...####....','...#####...','..######...','..######...','.oooooooo..','###########','.#########.'];
+
+
+function tile(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
+const px=(x,c,X,Y,w=1,h=1)=>{x.fillStyle=c;x.fillRect(X,Y,w,h)};
+function stoneTile(){return tile(48,48,(x,W,H)=>{const r=seeded(31);px(x,'#1c1814',0,0,W,H);
+  const base=['#58524a','#615a50','#4f4a42','#5c564c'];
+  for(let row=0;row<4;row++){let X=row%2?-7:0;const Y=row*12;while(X<W){const w=Math.min(10+Math.floor(r()*9),W-X+ (X<0?7:0));const c=base[Math.floor(r()*4)];
+    for(const ox of [0,W,-W]){const sx=X+ox;px(x,c,sx+1,Y+1,w-1,11);px(x,'#7c7466',sx+1,Y+1,w-2,1);px(x,'#7c7466',sx+1,Y+1,1,10);px(x,'#38332c',sx+1,Y+11,w-1,1);px(x,'#38332c',sx+w-1,Y+2,1,10);}
+    for(let k=0;k<3;k++){const dx=X+2+Math.floor(r()*(w-4)),dy=Y+3+Math.floor(r()*7);px(x,r()<.5?'#6e675b':'#47423a',((dx%W)+W)%W,dy)}
+    X+=w}}})}
+function woodTile(dark){return tile(64,64,(x,W,H)=>{const r=seeded(dark?57:91);const pal=dark?['#3a2414','#33200f','#40281a','#2e1c0e']:['#6e4428','#7a4c2c','#64401f','#704626'];
+  let X=0;[15,17,16,16].forEach(w=>{const c=pal[Math.floor(r()*4)];px(x,c,X,0,w,H);px(x,dark?'#4a3020':'#8e5c36',X,0,1,H);px(x,'#1a0e06',X+w-1,0,1,H);
+    for(let k=0;k<7;k++){const gx=X+2+Math.floor(r()*(w-4)),gy=Math.floor(r()*H),gl=6+Math.floor(r()*18);for(let j=0;j<gl;j++)px(x,dark?'#28180c':'#55341a',gx,(gy+j)%H)}
+    if(r()<.6){const kx=X+3+Math.floor(r()*(w-7)),ky=Math.floor(r()*(H-6));px(x,dark?'#22140a':'#4a2c14',kx,ky,3,4);px(x,dark?'#4a3020':'#8a5a34',kx+1,ky+1,1,2)}
+    X+=w});})}
+/* moldura 9 fatias 12x12, canto em degrau */
+function frameImg(o){return tile(12,12,(x)=>{
+  const O='#140c06';
+  // forma com cantos em degrau
+  const inside=(X,Y)=>{const cx=Math.min(X,11-X),cy=Math.min(Y,11-Y);return !(cx+cy<2)};
+  for(let Y=0;Y<12;Y++)for(let X=0;X<12;X++){if(!inside(X,Y))continue;
+    const cx=Math.min(X,11-X),cy=Math.min(Y,11-Y),d=Math.min(cx,cy)+ (cx+cy<3?0:0);
+    let c;const edge=!inside(X-1,Y)||!inside(X+1,Y)||!inside(X,Y-1)||!inside(X,Y+1)||X===0||Y===0||X===11||Y===11;
+    if(edge)c=O;else if(d===1||(cx+cy===2)){c=(X<6&&cx<=cy)||(Y<6&&cy<=cx)?o.hi:o.sh}
+    else if(d===2)c=o.base;else if(d===3)c=o.in||O;else c='rgba(0,0,0,0)';
+    if(c!=='rgba(0,0,0,0)')px(x,c,X,Y)}})}
+const FR={
+ stone:{hi:'#8a8274',sh:'#2e2a24',base:'#5a544a',in:'#140c06'},
+ wood:{hi:'#a8784a',sh:'#2e1a0a',base:'#6e4428',in:'#140c06'},
+ red:{hi:'#e08060',sh:'#3a0c06',base:'#8a2a18',in:'#140c06'},
+ parch:{hi:'#fff6dc',sh:'#9a7a48',base:'#e2c890',in:'#6a4a24'},
+ slot:{hi:'#0e0a07',sh:'#7a7264',base:'#2a221a',in:'#0e0a07'},
+ gold:{hi:'#fff6b0',sh:'#8a5a06',base:'#d89a12',in:'#140c06'}
+};
+const FRURL={};Object.keys(FR).forEach(k=>FRURL[k]=frameImg(FR[k]).toDataURL());
+const STONE=stoneTile().toDataURL(),WOOD=woodTile(0).toDataURL(),WOODD=woodTile(1).toDataURL();
+function dress(el,f,bg,sz){el.style.borderImage=`url(${FRURL[f]}) 4 / 8px / 0 round`;el.style.borderImageRepeat='repeat';if(bg){el.style.backgroundImage=`url(${bg})`;el.style.backgroundSize=sz||'144px'}else if(f==='parch'){el.style.background='#ecd8a8';el.style.backgroundClip='padding-box'}}
+/* ---------- sprites extras ---------- */
+function lamp(){return sprite(16,28,[
+  {d:c=>{c.fillRect(7,0,2,4)},m:MAT.iron,sh:'flat'},
+  {d:c=>{c.beginPath();c.moveTo(3,8);c.lineTo(8,4);c.lineTo(13,8);c.fill();c.fillRect(2,8,12,2)},m:MAT.iron},
+  {d:c=>{c.fillRect(3,10,10,13)},m:['#fff4c8','#ffd27a','#ffb24a','#c86a1a'],sh:'ball'},
+  {d:c=>{c.fillRect(7,10,2,13);c.fillRect(3,16,10,1)},m:MAT.blackiron,sh:'flat',edge:false},
+  {d:c=>{c.fillRect(2,23,12,3);c.fillRect(4,26,2,2);c.fillRect(10,26,2,2)},m:MAT.iron}])}
+function orbSp(kind){return sprite(18,18,[
+  {d:c=>{c.beginPath();c.arc(9,9,8,0,7);c.fill()},m:MAT.iron},
+  {d:c=>{c.beginPath();c.arc(9,9,6,0,7);c.fill()},m:kind==='fire'?['#ffe08a','#ff9a2a','#c8461a','#5a1606']:['#d8ffb0','#7ed04a','#3a8a22','#164a0c'],sh:'ball'},
+  {d:icon(kind==='fire'?'campfire':'star-swirl',4,4,10),m:MAT.ivory,sh:'flat',edge:false,th:150}])}
+function lockSp(){return sprite(10,12,[{d:c=>{c.lineWidth=2;c.beginPath();c.arc(5,5,3,Math.PI,0);c.stroke();c.fillRect(2,5,1,1);c.fillRect(7,5,1,1)},m:MAT.iron,sh:'flat'},{d:c=>{c.fillRect(1,5,8,6)},m:MAT.ouro}])}
+function selRing(){return sprite(23,23,[{d:c=>{c.lineWidth=2;c.beginPath();c.arc(11.5,11.5,10,0,7);c.stroke()},m:MAT.ouro,sh:'flat'}])}
+/* silhueta de algo ainda não conquistado */
+function ghost(cv){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const l=(p[i]+p[i+1]+p[i+2])/3;const out=l<30;const v=out?'#0e0a06':l>170?'#4a4034':l>110?'#3a3228':'#2c251d';const h=hexRGB(v);p[i]=h[0];p[i+1]=h[1];p[i+2]=h[2]}x.putImageData(d,0,0);return c}
+/* ---------- casca comum: topo com brasões e bolinhas, rodapé de abas ---------- */
+const CLSK=[['guerreiro','Guerreiro','#a8332b'],['druida','Druida','#3f8a4a'],['mago','Mago','#2f5bb0'],['clerigo','Clérigo','#b8901c'],['feiticeiro','Arqueiro','#6a3aa8'],['bardo','Bardo','#c46a1e']];
+const LOCK=()=>lockSp();
+/* ---------- fogueira única em pixel (lenha + chama de 3 quadros) e faixa da classe ---------- */
+function fireFrame(f){const W=16,H=18,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const P=(col,a)=>{x.fillStyle=col;a.forEach(([X,Y,w,h])=>x.fillRect(X,Y,w||1,h||1))};
+  const F=[[[2,7,8],[3,6,8],[4,6,9],[5,5,9],[6,4,10],[7,4,11],[8,3,11],[9,3,12],[10,3,12],[11,4,12],[12,4,11],[13,5,10]],
+   [[2,8,9],[3,7,9],[4,7,10],[5,6,10],[6,5,10],[7,4,11],[8,4,12],[9,3,12],[10,3,12],[11,4,12],[12,4,11],[13,5,10]],
+   [[1,7,7],[2,6,8],[3,6,8],[4,5,9],[5,5,10],[6,4,10],[7,4,11],[8,3,11],[9,3,12],[10,3,12],[11,4,12],[12,4,11],[13,5,10]]][f%3];
+  F.forEach(([y,a,b])=>{x.fillStyle='#140c06';x.fillRect(a-1,y,1,1);x.fillRect(b+1,y,1,1);for(let X=a;X<=b;X++){x.fillStyle='#e8461a';x.fillRect(X,y,1,1)}});
+  x.fillStyle='#140c06';const t=F[0];x.fillRect(t[1],t[0]-1,t[2]-t[1]+1,1);
+  F.forEach(([y,a,b])=>{if(y<5)return;for(let X=a+1;X<=b-1;X++){x.fillStyle='#ff9a2a';x.fillRect(X,y,1,1)}});
+  F.forEach(([y,a,b])=>{if(y<8)return;for(let X=a+2;X<=b-2;X++){x.fillStyle='#ffd25a';x.fillRect(X,y,1,1)}});
+  F.forEach(([y,a,b])=>{if(y<10||y>12)return;for(let X=a+3;X<=b-3;X++){x.fillStyle='#fff4c8';x.fillRect(X,y,1,1)}});
+  [[[12,3],[2,5]],[[13,1],[3,3]],[[11,0],[1,4]]][f%3].forEach(([X,Y])=>P('#ffd25a',[[X,Y]]));
+  P('#140c06',[[1,13,14,1],[0,14,1,3],[15,14,1,3],[1,17,14,1]]);P('#7a4424',[[1,14,14,1]]);P('#5a3018',[[1,15,14,1]]);P('#3a2010',[[1,16,14,1]]);
+  P('#c88a50',[[2,14,1,2],[13,14,1,2]]);P('#140c06',[[7,14,1,3]]);return c}
+let FIREF=null,FIRET=null,FIREI=0;
+function fireCanvas(){if(!FIREF)FIREF=[0,1,2].map(fireFrame);const c=document.createElement('canvas');c.width=48;c.height=54;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FIREF[0],0,0,48,54);
+  if(!FIRET)FIRET=setInterval(()=>{FIREI++;document.querySelectorAll('.fogo canvas').forEach(cv=>{const k=cv.getContext('2d');k.imageSmoothingEnabled=false;k.clearRect(0,0,48,54);k.drawImage(FIREF[FIREI%3],0,0,48,54)})},220);return c}
+const STRIP={guerreiro:[62,100,14,21,'#ff6a50'],druida:[30,80,6,9,'#7ad06a'],mago:[45,65,9,12,'#6aa8ff'],clerigo:[20,50,3,8,'#ffd04a'],feiticeiro:[34,80,2,5,'#c08aff'],bardo:[40,50,11,11,'#ffa850']};
+function faixa(k,n){const fx=document.getElementById('faixa');if(!fx)return;const [a,b,d,r,col]=STRIP[k];const sem=k==='feiticeiro';
+  fx.innerHTML=`<span class="nm" style="color:${col}">${n}</span><div class="fxbar"><i style="width:${Math.round(a/b*100)}%"></i><b>${a}/${b} XP</b></div><div class="dias"><span>${d}</span> ${sem?(d>1?'semanas seguidas':'semana seguida'):'dias seguidos'}<small>recorde ${r}</small></div>`}
+function shellTop(el,{sel=-1,off=[],onPick,fire=12,xp=0,tip}){
+  dress(el,'stone',STONE);document.documentElement.style.setProperty('--selImg',`url(${selRing().toDataURL()})`);
+  el.classList.add('vA');
+  el.innerHTML=`<div class="grp g1" role="toolbar" aria-label="Classes"></div><button class="fogo" aria-label="Fogueira: ${fire} dias seguidos, vale para todas as classes"><span class="n">${fire}</span></button><div class="grp g2" role="toolbar" aria-label="Classes"></div><span id="xpN" hidden>${xp}</span>`;
+  const fb=el.querySelector('.fogo');fb.insertBefore(fireCanvas(),fb.firstChild);fb.onclick=()=>tip&&tip('fire');
+  CLSK.forEach(([k,n,c],i)=>{const b=document.createElement('button');const o=off.includes(k);b.className='bra'+(i===sel?' sel':'')+(o?' off':'');b.dataset.k=k;b.setAttribute('aria-label',n+(o?' (fechada)':''));
+    let m=medal(k,c,20);if(o)m=grayOut(m);b.appendChild(big(m,2));if(o){const l=big(lockSp(),2);l.className='lk';b.appendChild(l)}
+    b.onclick=()=>onPick&&onPick(k,o,i);el.querySelector(i<3?'.g1':'.g2').appendChild(b)});
+  if(sel>=0)faixa(CLSK[sel][0],CLSK[sel][1]);
+}
+function grayOut(cv){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const l=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)*.62+12;p[i]=l;p[i+1]=l*.97;p[i+2]=l*.92}x.putImageData(d,0,0);return c}
+function shellNav(el,act,onOther){dress(el,'stone',STONE);
+  const T=[['heroi','Herói'],['pecas','Peças'],['taverna','Taverna'],['grimorio','Grimório'],['trofeus','Troféus']];
+  el.innerHTML='';T.forEach(([k,n])=>{const a=k===act;const b=document.createElement('button');if(a){b.className='act';b.setAttribute('aria-current','page')}
+    const w=document.createElement('div');w.className='fr';w.style.padding='1px 8px';w.style.lineHeight='0';dress(w,a?'red':'slot');w.style.background=a?'#6a1e10':'#1c1510';w.style.backgroundClip='padding-box';
+    w.appendChild(big(navIcon(k,a),2));b.appendChild(w);const s=document.createElement('span');s.textContent=n;b.appendChild(s);b.onclick=()=>{if(!a&&onOther)onOther(k)};el.appendChild(b)})}
+/* molduras como variáveis de CSS: .frs pedra, .frw madeira, .frp pergaminho, .frg ouro, .frr vermelho, .frk nicho */
+(()=>{const R=document.documentElement.style;Object.keys(FRURL).forEach(k=>R.setProperty('--fr-'+k,`url(${FRURL[k]})`));R.setProperty('--px-stone',`url(${STONE})`);R.setProperty('--px-wood',`url(${WOOD})`);R.setProperty('--px-woodd',`url(${WOODD})`)})();
+/* pergaminho em pixel: gerado em baixa resolução e ampliado sem borrar (k = tamanho do pixel) */
+function pxParch(w,h,seed,tone,k=5,outline){
+  const lw=Math.ceil(w/k),lh=Math.ceil(h/k),r=seeded(seed+1);
+  const walk=(n,max)=>{const a=[];let v=Math.floor(r()*max);for(let i=0;i<n;i++){if(r()<.45)v+=r()<.5?-1:1;v=Math.max(0,Math.min(max,v));a.push(v)}return a};
+  const T=walk(lw,2),B=walk(lw,3),L=walk(lh,2),Rr=walk(lh,2);
+  const low=tile(lw,lh,(x)=>{const mid=mix(tone[1],tone[2],.5);
+    for(let y=0;y<lh;y++)for(let X=0;X<lw;X++){const top=T[X],bot=lh-1-B[X],lef=L[y],rig=lw-1-Rr[y];if(y<top||y>bot||X<lef||X>rig)continue;
+      const d=Math.min(y-top,bot-y,X-lef,rig-X);let c;
+      if(d===0)c=outline||'#3a220c';else if(d===1)c=tone[2];else if(d===2)c=((X+y)%2?tone[2]:mid);else if(d===3)c=mid;
+      else{const ex=(X-lw/2)/(lw/2),ey=(y-lh*.45)/(lh/2),e=Math.hypot(ex,ey);c=e<.55?tone[0]:e<.68?((X+y)%2?tone[0]:tone[1]):tone[1]}
+      const n=r();if(d>1&&n<.035)c=mix(c,tone[2],.6);else if(d>1&&n<.05)c=mix(c,'#ffffff',.25);
+      px(x,c,X,y)}
+    /* manchas de tempo */
+    for(let s=0;s<4;s++){const sx=Math.floor(r()*lw),sy=Math.floor(r()*lh),sr=2+Math.floor(r()*4);for(let y=sy-sr;y<=sy+sr;y++)for(let X=sx-sr;X<=sx+sr;X++){if(Math.hypot(X-sx,y-sy)>sr||(X+y)%2)continue;const id=x.getImageData(X,y,1,1).data;if(!id[3]||id[0]<80)continue;px(x,mix(rgbHex([id[0],id[1],id[2]]),tone[2],.35),X,y)}}
+  });
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(low,0,0,lw*k,lh*k);return cv;
+}
+/* desenha qualquer coisa vetorial em baixa resolução, com bordas duras, por cima de um canvas grande */
+function pxLayer(x,k,fn,mode){const T=x.getTransform(),W=x.canvas.width,H=x.canvas.height,lw=Math.ceil(W/k),lh=Math.ceil(H/k);
+  const low=document.createElement('canvas');low.width=lw;low.height=lh;const l=low.getContext('2d');l.setTransform(T.a/k,T.b/k,T.c/k,T.d/k,T.e/k,T.f/k);fn(l);
+  const d=l.getImageData(0,0,lw,lh),p=d.data;let M=0;for(let i=3;i<p.length;i+=4)M=Math.max(M,p[i]);
+  for(let i=3;i<p.length;i+=4){if(p[i]>=M*.5){p[i]=M;}else p[i]=0}l.putImageData(d,0,0);
+  x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;if(mode)x.globalCompositeOperation=mode;x.drawImage(low,0,0,lw*k,lh*k);x.restore()}
+function iconMedal(ic,color,s=22){return sprite(s,s,[{d:c=>{c.beginPath();c.arc(s/2,s/2,s/2-1,0,7);c.fill()},m:MAT.bronze},{d:c=>{c.beginPath();c.arc(s/2,s/2,s/2-3.2,0,7);c.fill()},m:rampOf(color),sh:'ball'},{d:icon(ic,s*.24+1,s*.24+1,s*.52),m:[0,0,0,0].map(()=>mix(color,'#000',.6)),sh:'flat',edge:false},{d:icon(ic,s*.24,s*.24,s*.52),m:MAT.ivory,sh:'v',edge:false,th:140}])}
+
+FRURL.leather=frameImg({hi:'#b8603e',sh:'#2a0806',base:'#6a2418',in:'#d8a040'}).toDataURL();document.documentElement.style.setProperty('--fr-leather',`url(${FRURL.leather})`);
+document.documentElement.style.setProperty('--px-leather',`url(${tile(32,32,(x,W,H)=>{const r=seeded(5);px(x,'#5a2418',0,0,W,H);for(let i=0;i<120;i++)px(x,r()<.5?'#4a1c12':'#682a1c',Math.floor(r()*W),Math.floor(r()*H));for(let i=0;i<14;i++)px(x,'#7a3424',Math.floor(r()*W),Math.floor(r()*H))}).toDataURL()})`);
+function tipx(t){const e=document.getElementById('tipx');e.textContent=t;e.hidden=false;clearTimeout(tipx.t);tipx.t=setTimeout(()=>e.hidden=true,2200)}
+
+const days=(on)=>`<div class="days">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((d,i)=>`<span class="${on.includes(i)?'on':''}">${d}</span>`).join('')}</div>`;
+const rows=a=>a.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
+const quest=(tag,who,txt,xp,res)=>`<div class="quest ${res?'res':''}"><span class="tag">${tag}</span>${who?`<span class="who">${who}</span>`:''}<div class="txt">${txt}</div><div class="qrow">${res?'':'<button class="btn ghost" data-act="troca">Trocar</button>'}<button class="btn" data-act="ok">Concluir</button><span class="done-st">✓ Missão cumprida!</span><span class="xp">+${xp} XP</span></div></div>`;
+
+/* gráfico a pena: barras por dia da semana */
+function ink(vals,unit,color,hi){
+  const W=320,H=150,b=24,top=18,mx=Math.max(...vals),bw=28,gap=(W-20-7*bw)/6,best=hi??vals.indexOf(mx);
+  let s=`<svg class="ink" viewBox="0 0 ${W} ${H}" role="img" aria-label="Leitura por dia da semana">`;
+  s+=`<line x1="6" y1="${H-b}" x2="${W-6}" y2="${H-b}" stroke="#6b4424" stroke-width="1.5"/>`;
+  ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].forEach((d,i)=>{
+    const x=10+i*(bw+gap),h=(H-b-top)*vals[i]/mx,y=H-b-h,c=i===best?color:'#6b4424';
+    s+=`<defs><pattern id="h${i}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="${i===best?3:2}" height="5" fill="${c}"/></pattern></defs>`;
+    s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="url(#h${i})" stroke="${c}" stroke-width="1.5"/>`;
+    s+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="12" fill="#3a2414">${vals[i]}${unit}</text>`;
+    s+=`<text x="${x+bw/2}" y="${H-7}" text-anchor="middle" font-size="12" fill="${i===best?color:'#6b4424'}">${d}</text>`;
+  });
+  return s+'</svg>';
+}
+const MAGO={min:{v:[18,22,15,25,12,31,8],u:'',cap:'Minutos lidos em média, por dia da semana'},pag:{v:[14,17,11,19,9,24,6],u:'',cap:'Páginas lidas em média, por dia da semana'},pct:{v:[4,5,3,5,2,7,1],u:'%',cap:'Quanto do livro atual você avançou, por dia da semana'}};
+let magoUnit='min';
+/* Arqueiro: Grande Alvo com até 5 submetas (anéis); flechas do dia alimentam as submetas de contagem */
+const RUNAS=['ᚠ','ᚱ','ᚲ','ᛉ','ᛟ'];let feiProf='aut';
+const FEI={
+ aut:{nome:'Autônomo',grande:'Lançar meu consultório online',feed:3,tipo:'Reativar',dia:'Mandar mensagem para 3 ex-clientes contando da consulta online.',
+  subs:[['Montar a página de agendamento',1,1],['Definir preço e pacotes',1,1],['Gravar 3 vídeos de apresentação',1,3],['Avisar 10 clientes antigos',4,10],['Atender o 1º paciente online',0,1]],
+  tipos:[['Reativar',9],['Avançar projeto',7],['Prospectar',4],['Organizar',2]]},
+ clt:{nome:'CLT',grande:'Ser promovido a coordenador',feed:2,tipo:'Feedback',dia:'Pedir 15 minutos com a gestora para ouvir o que falta para a promoção.',
+  subs:[['Conversar com a gestora sobre o que falta',1,1],['Terminar o curso de liderança',6,8],['Pedir 3 feedbacks',1,3],['Liderar um projeto',0,1],['Apresentar meus resultados',0,1]],
+  tipos:[['Estudo para a carreira',10],['Entrega extra',5],['Feedback',3],['Contato',2]]},
+ bus:{nome:'Buscando trabalho',grande:'Conseguir uma vaga em marketing',feed:2,tipo:'Candidatura',dia:'Enviar 2 candidaturas para vagas de marketing.',
+  subs:[['Atualizar o currículo',1,1],['Arrumar o LinkedIn',1,1],['Fazer 30 candidaturas',18,30],['Falar com 10 contatos',4,10],['Chegar a 3 entrevistas',1,3]],
+  tipos:[['Candidatura',14],['Contato',5],['Currículo',3],['Entrevista',1]]}};
+const pctG=sb=>sb.reduce((p,x)=>p+Math.min(1,x[1]/x[2]),0)/sb.length;
+function arcano(sb,color){
+  /* alvo: 5 anéis, um por submeta (de fora para dentro); o centro acende quando todos acendem */
+  const cx=150,cy=118,n=sb.length,W=15,R0=n*W+14;
+  let s=`<svg class="ink" viewBox="0 0 300 236" role="img" aria-label="Alvo do Grande Alvo">`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R0+4}" fill="#e6d0a0" stroke="#5a3a1e" stroke-width="3"/>`;
+  sb.forEach((x,i)=>{const r=R0-i*W-W/2,f=Math.min(1,x[1]/x[2]),ok=f>=1;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${i%2?'#d8c08a':'#c4a46c'}" stroke-width="${W}"/>`;
+    if(f>0)s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${W-3}" stroke-dasharray="${2*Math.PI*r*f} 999" transform="rotate(-90 ${cx} ${cy})" ${ok?'':'opacity=".5"'}/>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r+W/2}" fill="none" stroke="#5a3a1e" stroke-width="1.5"/>`;
+    s+=`<text x="${cx+r}" y="${cy+4}" text-anchor="middle" font-size="11" fill="${ok?'#fbe9c4':'#5a3a1e'}" font-family="Pixelify Sans,monospace">${i+1}</text>`});
+  const p=pctG(sb),all=p>=1;
+  s+=`<circle cx="${cx}" cy="${cy}" r="14" fill="${all?'#ffd23a':'#8a6a44'}" stroke="#5a3a1e" stroke-width="2"/>`;
+  s+=`<text x="${cx}" y="${cy+R0+28}" text-anchor="middle" font-size="16" fill="${color}" font-family="Pixelify Sans,monospace">${Math.round(p*100)}% acertado · faltam ${100-Math.round(p*100)}%</text>`;
+  return s+'</svg>';
+}
+function semanas(color){
+  const v=[3,5,4,6,5,5,2,3],W=320,H=150,L=22,B=24,T=14,bw=26,gap=(W-L-10-v.length*bw)/(v.length-1),ys=x=>T+(H-T-B)*(1-x/7);
+  let s=`<svg class="ink" viewBox="0 0 ${W} ${H}" role="img" aria-label="Flechas por semana">`;
+  v.forEach((x,i)=>{const X=L+i*(bw+gap),ok=x>=5;s+=`<defs><pattern id="sw${i}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="${ok?3:2}" height="5" fill="${ok?color:'#6b4424'}"/></pattern></defs><rect x="${X}" y="${ys(x)}" width="${bw}" height="${ys(0)-ys(x)}" fill="url(#sw${i})" stroke="${ok?color:'#6b4424'}" stroke-width="1.4"/><text x="${X+bw/2}" y="${ys(x)-5}" text-anchor="middle" font-size="12" fill="#3a2414">${x}${ok?' 🔥':''}</text><text x="${X+bw/2}" y="${H-7}" text-anchor="middle" font-size="11" fill="#6b4424">${i===v.length-1?'esta':'S'+(i+1)}</text>`});
+  s+=`<line x1="${L-4}" y1="${ys(0)}" x2="${W-6}" y2="${ys(0)}" stroke="#6b4424" stroke-width="1.4"/><line x1="${L-4}" y1="${ys(5)}" x2="${W-6}" y2="${ys(5)}" stroke="${color}" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+  return s+'</svg>';
+}
+/* Clérigo: os 5 pratos (regra definida pela pessoa) e o sono */
+const PRATOS=[['Sono','deitar até 23h'],['Tempo para você','20 min só para mim'],['Desligar do trabalho','até 19h'],['Pausa','10 min sem tela e sem barulho'],['Casa em ordem','organizar uma coisa']];
+const SONO=[[1,4],[1,4],[0,2],[1,5],[1,4],[0,3],[0,2],[1,4],[1,4],[1,3],[0,3],[1,4],[0,2],[0,2],[1,4],[1,5],[0,3],[1,4],[1,4],[0,2],[1,4]];
+function sonoChart(color){
+  const d=SONO,n=d.length,W=320,H=170,L=24,Rr=10,T=12,B=30,ph=H-T-B,xs=i=>L+i*(W-L-Rr)/(n-1),ys=v=>T+ph*(1-v/5);
+  let s=`<svg class="ink" viewBox="0 0 ${W} ${H}" role="img" aria-label="Como você acordou, nos últimos 21 dias">`;
+  [0,1,2,3,4,5].forEach(v=>{s+=`<line x1="${L}" y1="${ys(v)}" x2="${W-Rr}" y2="${ys(v)}" stroke="#8a5a2a" stroke-width="${v%5?.5:.9}" opacity=".4"/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end" font-size="11" fill="#6b4424">${v}</text>`});
+  const pts=d.map((t,i)=>[xs(i),ys(t[1])]);let path=`M${pts[0]}`;for(let i=1;i<n;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;path+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
+  s+=`<path d="${path}" fill="none" stroke="#6b4424" stroke-width="1.6" opacity=".75"/>`;
+  d.forEach((t,i)=>{const [x,y]=pts[i];s+=`<circle cx="${x}" cy="${y}" r="5" fill="${t[0]?'#d4a22e':'#f1e4c2'}" stroke="${t[0]?'#6b4a10':'#8a5a2a'}" stroke-width="1.3"/>`});
+  s+=`<text x="${L}" y="${H-8}" font-size="11" fill="#6b4424">há 21 dias</text><text x="${W-Rr}" y="${H-8}" text-anchor="end" font-size="11" fill="#6b4424">hoje</text>`;
+  return s+'</svg>';
+}
+/* Guerreiro: nota de cada treino (0 a 5), como a pessoa se sentiu */
+const TREINOS=[['Seg','26/10',4],['Qua','28/10',4],['Sex','30/10',2],['Seg','2/11',5],['Qua','4/11',3],['Sex','6/11',3],['Seg','9/11',4],['Qua','11/11',4],['Sex','13/11',2],['Seg','16/11',4],['Qua','18/11',4],['Seg','23/11',5],['Qua','25/11',3]];
+const notaCor=v=>v>=4?'#a8332b':v>=3?'#c27a4a':'#8a6a44';
+function notas(color){
+  const d=TREINOS,n=d.length,W=320,H=190,L=24,Rr=10,T=16,B=40,ph=H-T-B,xs=i=>L+i*(W-L-Rr)/(n-1),ys=v=>T+ph*(1-v/5);
+  const avg=d.reduce((p,q)=>p+q[2],0)/n;
+  let s=`<svg class="ink" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nota de cada treino, de 0 a 5">`;
+  [0,1,2,3,4,5].forEach(v=>{s+=`<line x1="${L}" y1="${ys(v)}" x2="${W-Rr}" y2="${ys(v)}" stroke="#8a5a2a" stroke-width="${v%5?.5:.9}" opacity=".4"/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end" font-size="11" fill="#6b4424">${v}</text>`});
+  s+=`<line x1="${L}" y1="${ys(avg)}" x2="${W-Rr}" y2="${ys(avg)}" stroke="${color}" stroke-width="1.2" stroke-dasharray="5 4" opacity=".7"/><text x="${(xs(0)+xs(1))/2}" y="${ys(avg)+13}" text-anchor="middle" font-size="11" fill="${color}">média ${avg.toFixed(1).replace('.',',')}</text>`;
+  const pts=d.map((t,i)=>[xs(i),ys(t[2])]);
+  s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#6b4424" stroke-width="1.6" stroke-linejoin="round" opacity=".7"/>`;
+  d.forEach((t,i)=>{const [x,y]=pts[i];s+=`<circle cx="${x}" cy="${y}" r="${t[2]>=4?6:5}" fill="${notaCor(t[2])}" stroke="#3a2414" stroke-width="1"/><text x="${x}" y="${y+3.6}" text-anchor="middle" font-size="9" fill="#fbe9c4" font-family="Alegreya,serif" font-weight="700">${t[2]}</text>`;
+    s+=`<text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="10" fill="${t[0]==='Sex'?color:'#6b4424'}">${t[0]}</text>`;if(i%3===0||i===n-1)s+=`<text x="${x}" y="${H-B+30}" text-anchor="middle" font-size="9.5" fill="#8a6a44">${t[1]}</text>`});
+  return s+'</svg>';
+}
+function porDia(){
+  const g={};TREINOS.forEach(t=>(g[t[0]]=g[t[0]]||[]).push(t[2]));
+  return `<div class="wkavg">${['Seg','Qua','Sex'].map(k=>{const a=g[k].reduce((p,q)=>p+q,0)/g[k].length;return `<div style="--a:${a/5}"><small>${k}</small><b>${a.toFixed(1).replace('.',',')}</b><span>${'⚔'.repeat(Math.round(a))}</span></div>`}).join('')}</div>`;
+}
+/* Druida: histórico da Missão Principal (g=principal, s=resistência, x=não deu). Começando dias 1-21, Firmando do 22 em diante */
+const AGUA=('gxgsxgggsxggxgggsgxggg'+'gsggggxggsgggggsgggggxgggg').split('');
+const FASE_SOBE=22;let druRange='tudo';
+function trail(color){
+  const all=AGUA,off=druRange==='30'?Math.max(0,all.length-30):0,d=all.slice(off),n=d.length;
+  const W=320,H=200,L=30,Rr=8,T=26,B=46,ph=H-T-B,xs=i=>L+(n===1?0:i*(W-L-Rr)/(n-1)),ys=v=>T+ph*(1-v);
+  // adesão: média dos últimos 7 dias (principal 1, resistência .6)
+  const val=all.map(c=>c==='g'?1:c==='s'?.6:0),roll=val.map((_,i)=>{const a=val.slice(Math.max(0,i-6),i+1);return a.reduce((p,q)=>p+q,0)/a.length}).slice(off);
+  const sx=FASE_SOBE-1-off;let s=`<svg class="ink" viewBox="0 0 ${W} ${H}" role="img" aria-label="Adesão à Missão Principal ao longo dos dias">`;
+  s+=`<defs><pattern id="dh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="1.4" height="5" fill="${color}" opacity=".45"/></pattern></defs>`;
+  // faixas das fases
+  const xa=sx>0?xs(sx)-((W-L-Rr)/(n-1))/2:L;
+  if(sx>0){s+=`<rect x="${L}" y="${T}" width="${xa-L}" height="${ph}" fill="#8a5a2a" opacity=".07"/><text x="${(L+xa)/2}" y="${T-8}" text-anchor="middle" font-size="12" fill="#6b4424">Começando</text>`}
+  s+=`<rect x="${xa}" y="${T}" width="${W-Rr-xa}" height="${ph}" fill="${color}" opacity=".12"/><text x="${(xa+W-Rr)/2}" y="${T-8}" text-anchor="middle" font-size="12" fill="${color}">Firmando</text>`;
+  if(sx>0)s+=`<line x1="${xa}" y1="${T-2}" x2="${xa}" y2="${T+ph}" stroke="${color}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+  [0,.5,1].forEach(v=>{s+=`<line x1="${L}" y1="${ys(v)}" x2="${W-Rr}" y2="${ys(v)}" stroke="#8a5a2a" stroke-width=".6" opacity=".45"/><text x="${L-5}" y="${ys(v)+4}" text-anchor="end" font-size="11" fill="#6b4424">${v*100}%</text>`});
+  const pts=roll.map((v,i)=>[xs(i),ys(v)]);
+  let path=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<n;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;path+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
+  s+=`<path d="${path} L${pts[n-1][0]},${ys(0)} L${pts[0][0]},${ys(0)} Z" fill="url(#dh)"/>`;
+  s+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/>`;
+  s+=`<circle cx="${pts[n-1][0]}" cy="${pts[n-1][1]}" r="4.5" fill="${color}" stroke="#3a2414"/>`;
+  // um ponto por dia: dourado, prateado ou vazio
+  const r=Math.min(3.2,(W-L-Rr)/n/2.4);
+  d.forEach((c,i)=>{s+=`<circle cx="${xs(i)}" cy="${H-B+16}" r="${r}" fill="${c==='g'?'#d4a22e':c==='s'?'#b8b8b0':'none'}" stroke="${c==='x'?'#8a5a2a':'rgba(0,0,0,.35)'}" stroke-width=".8"/>`});
+  s+=`<text x="${L}" y="${H-6}" font-size="11" fill="#6b4424">dia ${off+1}</text><text x="${W-Rr}" y="${H-6}" text-anchor="end" font-size="11" fill="#6b4424">hoje · dia ${all.length}</text>`;
+  return s+'</svg>';
+}
+
+/* Druida: checklist do dia. Refeições 2, Água 4 (meta completa), Frutas 1-2, Verduras 1-2: o dia vale de 0 a 10 XP. */
+const DRU_N={ref:'refeições',agua:'água',fruta:'frutas',veg:'verduras e legumes'};
+function druUpd(q){let xp=0;const falta=[];
+  const r=q.querySelector('[data-ref][aria-pressed="true"]');const rx=r?(r.dataset.ref==='fora'?1:2):0;xp+=rx;setX(q,'ref',rx,2);if(!rx)falta.push('ref');
+  const w=q.querySelector('[data-item="agua"]'),ml=+w.dataset.ml,mm=+w.dataset.meta,fr=Math.min(1,ml/mm);
+  const wl=w.querySelector('.wl'),hh=82*fr;wl.setAttribute('y',86-hh);wl.setAttribute('height',hh);
+  w.querySelector('.cnt').textContent=`${ml.toLocaleString('pt-BR')} de ${mm.toLocaleString('pt-BR')} ml`;
+  const wx=Math.min(4,Math.floor(ml/mm*4));xp+=wx;setX(q,'agua',wx,4);if(wx<4)falta.push('agua');
+  ['fruta','veg'].forEach(k=>{const it=q.querySelector(`[data-item="${k}"]`),m=+it.dataset.meta,n=+it.dataset.n;
+    it.querySelectorAll('.ics i').forEach((c,i)=>c.classList.toggle('on',i<n));it.querySelector('.cnt').textContent=`${n} de ${m} porções`;
+    const x=Math.min(n,2);xp+=x;setX(q,k,x,2);if(!x)falta.push(k)});
+  const p=xp*10,bar=q.querySelector('.dbar i');bar.style.width=p+'%';bar.className=p>=80?'gold':p>=40?'silver':'';
+  q.querySelector('.dpct').textContent=`${p}% do dia${p>=80?' · dia dourado':p>=40?' · dia prateado':''}`;q.querySelector('.dxp').textContent=`+${xp} XP`;
+  const fl=falta.map(k=>DRU_N[k]);const fs=fl.length>1?fl.slice(0,-1).join(', ')+' e '+fl.at(-1):fl[0];
+  q.querySelector('.dmsg').textContent=p===0?'O dia está só começando. Que tal um copo de água?':p===100?'Dia completo! Raiz firme. Continue assim.':!fl.length?'Quase lá: mais uma porção fecha o dia em 100%.':p>=80?`Dia dourado garantido. Falta só ${fs} para fechar 100%.`:p>=40?`O dia está indo bem, vamos para cima! Falta: ${fs}.`:`Bom começo, cada check conta. Próximo passo: ${fl[0]}.`}
+function setX(q,k,x,max){const it=q.querySelector(`[data-item="${k}"]`);it.querySelector('.dx').textContent=`${x} XP`;it.classList.toggle('full',x===max)}
+const steps=(i)=>`<div class="steps">${['Começando','Firmando','Avançada'].map((t,j)=>`<span class="${j<i?'past':j===i?'now':''}">${j<i?'✓ ':''}${t}</span>`).join('<em>›</em>')}</div>`;
+const shelf=books=>`<div class="shelf">${books.map(b=>`<div class="bk" style="height:${b[2]}px;background:linear-gradient(90deg,${b[1]},${b[1]}cc)" title="${b[0]}">${b[0]}</div>`).join('')}<div class="bk empty" style="height:70px">próximo</div><div class="bk empty" style="height:64px"></div><div class="bk empty" style="height:74px"></div></div>`;
+
+const C=[
+ {k:'guerreiro',n:'Guerreiro',c:'#a8332b',age:.45,
+  plano:()=>`<p class="drop">Teus dias de batalha são escolhidos por ti. Nos outros, a meta é andar.</p><h2>Missão de hoje · dia de treino</h2><div class="quest rate-q"><span class="tag">Missão Principal</span><div class="txt">Faça o seu treino de hoje.</div><div class="qrow"><button class="btn" data-act="ok">Concluir</button><span class="done-st">✓ Missão cumprida!</span><span class="xp">+10 XP</span></div>
+  <div class="rate"><p class="cap" style="margin:10px 0 6px">Como foi o treino? <i>(0 = só cumpri, 5 = mandei muito bem)</i></p><div class="nums">${[0,1,2,3,4,5].map(v=>`<button data-nota="${v}">${v}</button>`).join('')}</div>
+  <div class="why"><p class="cap" style="margin:8px 0 6px">O que pesou hoje? (opcional)</p><div class="chips">${['Cansaço','Dormi mal','Pouco tempo','Desânimo','Outro'].map(c=>`<button data-chip>${c}</button>`).join('')}</div></div><p class="cap thanks" style="margin:8px 0 0"></p></div></div>
+  <h2>Dias de treino</h2>${days([0,2,4])}${rows([['Meta de treino','3 dias por semana'],['Meta de passos','6.000 por dia'],['Nos dias de descanso','passos viram a Missão Principal']])}`,
+  travas:[['Cansaço',5],['Falta de tempo',5],['Emocional',2],['Evento social',1]],
+  notas:[['Ter, 24/11','Reunião até as 20h, cheguei morto.'],['Sex, 20/11','Chuva, não quis sair de casa.']],
+  resumo:()=>`<h2>Nota dos seus treinos</h2><p class="cap">Depois do check, você dá uma nota de 0 a 5 para como se sentiu no treino.</p>${notas('#a8332b')}<h2>Nota média por dia de treino</h2>${porDia()}
+  <div class="mirror"><p>Seus treinos de <b>sexta</b> têm a menor nota (2,3). Nas notas baixas, o que você mais marcou foi <b>cansaço</b>.</p><p>Segunda é o seu dia mais forte: <b>nota 4,4</b>.</p><p>Semanas cumpridas: <b>3 de 5</b>. A sexta de 20/11 ficou sem treino.</p></div>`},
+ {k:'druida',n:'Druida',c:'#3f8a4a',age:.85,
+  plano:()=>`<p class="drop">Comer bem é um pouco de cada coisa, ao longo do dia. Cada check firma a raiz.</p>
+  <h2>Checklist de hoje</h2><div class="quest dru" data-dru>
+  <div class="di" data-item="ref"><div class="dh"><b>Refeições</b><small class="dx">0 XP</small></div><div class="seg">${[['casa','Comi comida feita em casa','2 XP'],['levei','Levei comida de casa','2 XP'],['fora','Fora, com boas escolhas','1 XP']].map(([k,l,x])=>`<button data-ref="${k}" aria-pressed="false">${l}<i>${x}</i></button>`).join('')}</div></div>
+  <div class="di" data-item="agua" data-ml="0" data-meta="2000"><div class="dh"><b>Água</b><small class="dx">0 XP</small></div><div class="ctr wat"><svg class="btl" viewBox="0 0 40 90" aria-hidden="true"><defs><clipPath id="btlc"><path d="M14 4h12v10l6 8v60q0 4-4 4H12q-4 0-4-4V22l6-8z"/></clipPath></defs><rect class="wl" x="0" y="90" width="40" height="0" fill="#6a9ac0" clip-path="url(#btlc)"/><path d="M14 4h12v10l6 8v60q0 4-4 4H12q-4 0-4-4V22l6-8z" fill="none" stroke="#4a6a8a" stroke-width="2"/><rect x="13" y="1" width="14" height="5" rx="1.5" fill="#4a6a8a"/></svg><span class="cnt">0 de 2.000 ml</span><button data-ml="-50" aria-label="Tirar 50 ml">−</button><button data-ml="50">+50 ml</button><button data-ml="250">+250</button></div></div>
+  ${[['fruta','Frutas','porções',2,'dot'],['veg','Verduras e legumes','porções',2,'dot']].map(([k,l,u,m,t])=>`<div class="di" data-item="${k}" data-meta="${m}" data-n="0"><div class="dh"><b>${l}</b><small class="dx">0 XP</small></div><div class="ctr"><span class="ics ${t}">${'<i></i>'.repeat(m)}</span><span class="cnt">0 de ${m} ${u}</span><button data-cnt="-1" aria-label="Tirar 1">−</button><button data-cnt="1" aria-label="Somar 1">+1</button></div></div>`).join('')}
+  <div class="dsum"><div class="dbar"><i></i></div><div class="qrow" style="margin-top:6px"><span class="dpct cap" style="margin:0">0% do dia</span><span class="xp dxp">+0 XP</span></div><p class="dmsg">O dia está só começando. Que tal um copo de água?</p></div>
+  <details class="dwhy"><summary>O dia não foi como você queria? (opcional)</summary><div class="chips" style="margin-top:8px">${['Sem tempo','Evento social','Emocional','Faltou organização','Outro'].map(c=>`<button data-chip>${c}</button>`).join('')}</div></details>
+  </div>
+  <div class="quest" style="margin-top:10px"><span class="tag">Contrato da Taverna</span><div class="txt">Beba um copo de água assim que acordar.</div><p class="cap" style="margin:-4px 0 8px">Ao concluir, ele já soma 250 ml na sua meta de água.</p><div class="qrow"><button class="btn" data-contrato>Concluir</button><span class="done-st">✓ Missão cumprida!</span><span class="xp">+5 XP</span></div></div>
+  <p class="cap">80% ou mais = dia dourado. De 40% a 79% = dia prateado. Os dois mantêm a Fogueira acesa.</p>
+  <h2>Suas metas</h2>${rows([['Água','2.000 ml por dia · 1 XP a cada 500 ml'],['Frutas','1 porção = 1 XP · 2 porções = 2 XP'],['Verduras e legumes','1 porção = 1 XP · 2 porções = 2 XP'],['Refeições','de casa = 2 XP · fora com boas escolhas = 1 XP']])}<p class="cap">A meta de água você pode ajustar quando quiser.</p>`,
+  travas:[['Evento social',7],['Falta de tempo',4],['Emocional',3],['Faltou organização',2]],
+  notas:[['Sáb, 21/11','Churrasco da família, só tinha refrigerante.'],['Qua, 18/11','Esqueci a garrafa em casa.']],
+  resumo:()=>`<h2>Seu dia médio · por dia da semana</h2>${ink([86,84,80,78,66,42,58],'%','#3f8a4a',5)}<p class="cap">Quanto do checklist você cumpre, em média, em cada dia da semana (últimas 4 semanas). Em destaque, o dia mais difícil.</p>
+  <div class="cards"><div class="card"><b>72%</b>média desta semana</div><div class="card"><b>↑ 6%</b>em relação à semana passada</div></div>
+  <div class="mirror"><p>O <b>sábado</b> é o seu dia mais baixo (42%). Nos dias abaixo de 50%, o que você mais marcou foi <b>evento social</b>.</p><p>De segunda a quinta você passa de <b>78%</b>.</p></div>
+  <h2>Cada item · últimos 30 dias</h2>${rows([['Refeições de casa','22 de 30 dias'],['Água','24 de 30 dias'],['Verduras e legumes','19 de 30 dias'],['Frutas','12 de 30 dias']])}
+  <div class="mirror"><p>O item que mais fica para trás é <b>frutas</b>. Um contrato como “lave frutas e deixe à vista” costuma ajudar.</p><p>Dias dourados no mês: <b>14</b> · prateados: <b>10</b>.</p></div>`},
+ {k:'mago',n:'Mago',c:'#2f5bb0',age:.6,
+  plano:()=>`<p class="drop">Ler por prazer e estudar por dever. As duas coisas moram aqui.</p><h2>Leitura</h2>${rows([['Livro atual','Hábitos Atômicos'],['Meta','15 minutos por dia']])}<h2>Estudo</h2>${rows([['O que estuda','Inglês'],['Meta','3 dias por semana, 30 min']])}${days([1,3,5])}<p style="font-size:14px">Nos dias de estudo, a Missão Principal é estudar. Nos outros, é ler.</p>`,
+  travas:[['Cansaço',4],['Esqueci',3],['Falta de tempo',2]],
+  notas:[['Qui, 19/11','Dormi no sofá antes de abrir o livro.']],
+  resumo:()=>{const m=MAGO[magoUnit];return `<h2>Quanto você lê</h2><div class="units" role="group" aria-label="Medir por">${[['min','minutos'],['pag','páginas'],['pct','% do livro']].map(([k,l])=>`<button data-unit="${k}" aria-pressed="${k===magoUnit}">${l}</button>`).join('')}</div>${ink(m.v,m.u,'#2f5bb0')}<p class="cap">${m.cap}. Em destaque, o dia em que você mais lê.</p>
+  <h2>Livro atual</h2><div class="row" style="border:0;padding:2px 0"><span>Hábitos Atômicos</span><b>62%</b></div><div class="prog"><i style="width:62%"></i></div><p class="cap">No seu ritmo, termina em cerca de 2 semanas.</p>
+  <div class="mirror"><p>Você leu em <b>16 dos últimos 21 dias</b>, quase sempre à noite.</p><p>Estudo de inglês: <b>7 de 9 dias</b> combinados.</p></div>
+  <h2>Sua estante · 2 livros concluídos</h2>${shelf([['O Hobbit','#6b2a1a',84],['Mindset','#2f4a6b',76]])}<p class="cap">Cada livro concluído vira troféu e ganha lugar na estante do Salão dos Feitos.</p>`}},
+ {k:'clerigo',n:'Clérigo',c:'#b8901c',age:.35,
+  plano:()=>`<p class="drop">O prato mais importante para equilibrar é você. Toda manhã, um ritual rápido sobre o dia de ontem.</p>
+  <h2>Ritual da manhã</h2><div class="quest ritual"><span class="tag">Hoje · sobre ontem</span>
+  <p class="cap" style="margin:10px 0 6px">Como você acordou hoje? <i>(0 = péssimo, 5 = renovado)</i></p><div class="nums">${[0,1,2,3,4,5].map(v=>`<button data-sono="${v}">${v}</button>`).join('')}</div>
+  <p class="cap" style="margin:12px 0 2px">Quais pratos você equilibrou ontem?</p>
+  <ul class="subs pratos">${PRATOS.map(x=>`<li role="checkbox" aria-checked="false" tabindex="0"><span class="bx"></span><span><b style="font-family:var(--title);font-weight:400">${x[0]}</b> · ${x[1]}</span><small>+2 XP</small></li>`).join('')}</ul>
+  <div class="qrow" style="margin-top:8px"><span class="pcount cap" style="margin:0">0 de 5 pratos</span><span class="xp pxp">+0 XP</span></div></div>
+  <p class="cap">4 ou 5 pratos = dia dourado. 2 ou 3 = dia prateado, a Fogueira continua acesa.</p>
+  <h2>Suas regras para cada prato</h2>${rows(PRATOS.map(x=>[x[0],x[1]]))}`,
+  travas:[['Falta de tempo',3],['Emocional',3],['Evento social',2]],
+  notas:[['Dom, 22/11','Fiquei no celular até tarde, ansioso com a semana.']],
+  resumo:()=>`<h2>Seu sono · como você acordou</h2>${sonoChart('#b8901c')}<p class="cap">Cada ponto é a nota de como você acordou. <b style="color:#a87a10">Dourado</b> = na noite anterior você deitou no seu horário. Vazio = passou do horário.</p>
+  <div class="cards"><div class="card"><b>4,1</b>nota média quando deitou no horário</div><div class="card"><b>2,6</b>nota média quando passou do horário</div></div>
+  <div class="mirror"><p>Quando você deita até as 23h, acorda <b>1,5 ponto melhor</b>.</p><p>Domingo é a noite que mais passa do horário.</p></div>
+  <h2>A Roda dos Pratos · 30 dias</h2>${radar([['Sono',.7],['Para você',.45],['Trabalho',.3],['Pausa',.55],['Casa',.8]],'#b8901c')}<p class="cap" style="text-align:center">Quanto mais dias você equilibra um prato, mais a ponta cresce.</p>
+  ${rows([['Casa em ordem','24 de 30 dias'],['Sono','21 de 30 dias'],['Pausa','16 de 30 dias'],['Tempo para você','13 de 30 dias'],['Desligar do trabalho','9 de 30 dias']])}
+  <div class="mirror"><p>O prato que mais cai é <b>desligar do trabalho</b>, principalmente às segundas e terças.</p><p>Dias dourados no mês: <b>12</b> · prateados: <b>11</b>.</p></div>`},
+ {k:'feiticeiro',n:'Arqueiro',c:'#6a3aa8',age:.7,
+  plano:()=>{const f=FEI[feiProf],cur=f.subs[f.feed];return `<div class="units" role="group" aria-label="Perfil">${Object.entries(FEI).map(([k,v])=>`<button data-prof="${k}" aria-pressed="${k===feiProf}">${v.nome}</button>`).join('')}</div>
+  <p class="drop">Cada Flecha do Dia acerta um anel do alvo. Uma a uma, elas chegam ao centro: o Grande Alvo.</p>
+  <h2>Grande Alvo</h2><p style="font-size:20px;margin:0;text-align:center">“${f.grande}”</p>${arcano(f.subs,'#6a3aa8')}
+  <ul class="subs runas">${f.subs.map((x,j)=>{const ok=x[1]>=x[2];return `<li class="${ok?'on':''}" style="cursor:default"><span class="bx" style="border-radius:50%">${ok?'✓':j+1}</span><span>${x[0]}</span><small>${x[2]>1?`${x[1]} de ${x[2]}`:ok?'feito':'falta'}</small></li>`}).join('')}</ul>
+  <p class="cap">Faltam <b>${f.subs.filter(x=>x[1]<x[2]).length} submetas</b>. Quando todos os anéis acenderem, o Grande Alvo vira troféu: Alvo Acertado.</p>
+  <h2>Flecha do Dia</h2>${quest(f.tipo,'alimenta: '+cur[0].toLowerCase(),f.dia,10)}
+  <h2>Flechas Extras · você escolhe</h2>${quest('Extra',f.nome==='CLT'?'':'','Responder os e-mails da semana.',3,true)}<div class="quest res" style="text-align:center;opacity:.75"><span class="cap" style="margin:0">+ escrever 1 flecha extra</span></div><p class="cap">Até 2 extras por dia. Máximo do dia: 16 XP.</p>
+  ${rows([['Meta da semana','5 flechas'],['Esta semana','3 de 5']])}<p style="font-size:14px">O Taverneiro sugere a flecha a partir de uma submeta aberta. Ao concluir, ela soma 1 nesse anel. Você aceita ou escreve o seu.</p>`},
+  travas:[['Falta de tempo',4],['Emocional',2],['Cansaço',1]],
+  notas:[['Seg, 23/11','Fiquei travado no texto da proposta.']],
+  resumo:()=>`<h2>Semanas × meta</h2>${semanas('#6a3aa8')}<p class="cap">Flechas por semana. A linha tracejada é a sua meta (5). Semana que bate a meta acende a Fogueira.</p>
+  <h2>Que flechas você dispara · 30 dias</h2><div class="bars">${FEI[feiProf].tipos.map((t,j)=>`<div class="bar ${j===0?'first':''}"><span>${t[0]}</span><span class="t"><i style="width:${t[1]/FEI[feiProf].tipos[0][1]*100}%"></i></span><b>${t[1]}</b></div>`).join('')}</div>
+  <div class="mirror"><p>Seu Grande Alvo está <b>${Math.round(pctG(FEI[feiProf].subs)*100)}% acertado</b>. No seu ritmo, os anéis que faltam levam cerca de <b>5 semanas</b>.</p><p>A flecha que você mais dispara é <b>${FEI[feiProf].tipos[0][0].toLowerCase()}</b>. A que menos dispara é <b>${FEI[feiProf].tipos.at(-1)[0].toLowerCase()}</b>.</p><p>Semanas da Fogueira cumpridas: <b>3 seguidas</b>.</p></div>`},
+ {k:'bardo',n:'Bardo',c:'#c46a1e',age:.9,
+  plano:()=>`<p class="drop">Uma canção por dia para quem você escolheu cuidar.</p>
+  <h2>Canção do Dia</h2>${quest('Carlos · irmão','9 dias sem gesto','Ligar para o Carlos e perguntar como foi a semana dele.',10)}
+  ${quest('Resistência','se não der a canção','Mande uma pequena mensagem para alguém do Círculo.',3,true)}
+  <h2>Seu Círculo</h2>${rows([['Ana · mãe','gesto há 1 dia'],['Júlia · parceira','hoje'],['Pedro · amigo','há 6 dias'],['Carlos · irmão','há 9 dias'],['Lu · amiga','há 3 dias']])}<p style="font-size:14px">Até 5 pessoas. Quem sai do Círculo guarda o histórico se voltar.</p>`,
+  travas:[['Esqueci',4],['Falta de tempo',3],['Emocional',1]],
+  notas:[['Qua, 25/11','Queria ligar pro Carlos mas deu meia-noite.']],
+  radar:[['Ana',.9],['Júlia',.75],['Pedro',.35],['Carlos',.2],['Lu',.6]],
+  resumo:()=>`<p class="cap" style="text-align:center">Quanto mais gestos, mais a ponta cresce.</p>
+  <div class="cards"><div class="card"><b>34</b>gestos em 30 dias</div><div class="card"><b>5 de 5</b>pessoas com gesto no mês</div><div class="card"><b>Mensagem</b>seu gesto mais comum (61%)</div><div class="card"><b>Domingo</b>dia em que você mais se conecta</div></div>
+  <h2>Gestos por pessoa · 30 dias</h2>${rows([['Ana · mãe','12 gestos · 4 ligações'],['Júlia · parceira','10 gestos · 3 encontros'],['Lu · amiga','6 gestos'],['Pedro · amigo','4 gestos'],['Carlos · irmão','2 gestos']])}
+  <div class="mirror"><p><b>Carlos</b> é quem está há mais tempo sem gesto (9 dias). Por isso a Canção de hoje é para ele.</p><p>Você manda muita mensagem e liga pouco: <b>ligações são 18%</b> dos seus gestos.</p><p>Marcos do Círculo: <b>Primeira Canção</b> e <b>Círculo Completo</b>.</p></div>`}
+];
+let cur=1,tab='plano';
+const $=id=>document.getElementById(id);
+function radar(r,color){
+  const cx=150,cy=140,R=95,n=r.length,pt=(i,k)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*R*k,cy+Math.sin(a)*R*k]};
+  let s=`<svg class="radar" viewBox="0 0 300 290" role="img" aria-label="Pentágono do Círculo">`;
+  [.25,.5,.75,1].forEach(k=>{s+=`<polygon points="${r.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="#8a5a2a" stroke-width="${k===1?1.6:.8}" opacity=".6"/>`});
+  r.forEach((_,i)=>{const [x,y]=pt(i,1);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#8a5a2a" stroke-width=".7" opacity=".5"/>`});
+  s+=`<polygon points="${r.map((p,i)=>pt(i,p[1]).join(',')).join(' ')}" fill="${color}" fill-opacity=".35" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  r.forEach((p,i)=>{const [x,y]=pt(i,p[1]);s+=`<circle cx="${x}" cy="${y}" r="4" fill="${color}" stroke="#3a2414"/>`;const [lx,ly]=pt(i,1.2);s+=`<text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="15" fill="#3a2414">${p[0]}</text>`});
+  return s+'</svg>';
+}
+
+/* ---------- papel envelhecido, desenhado em canvas ---------- */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function paper(page,seed,age){
+  let cv=page.querySelector('canvas.paper');
+  if(!cv){cv=document.createElement('canvas');cv.className='paper';cv.setAttribute('aria-hidden','true');page.prepend(cv)}
+  const k=2,W=Math.ceil(page.offsetWidth/k),H=Math.ceil(page.offsetHeight/k);cv.width=W;cv.height=H;
+  const x=cv.getContext('2d'),R=rng(seed),T=['#f2e4bc','#ead6a6','#dcc290','#c4a46c','#a8844e'];
+  const stains=[];for(let i=0;i<Math.round(1+age*5);i++)stains.push([R()*W,R()*H,6+R()*22*age+4,.7+R()*.4]);
+  const fox=[];for(let i=0;i<age*40;i++)fox.push([Math.floor(R()*W),Math.floor(R()*H)]);
+  const img=x.createImageData(W,H),p=img.data;
+  const rt=[],bt=[];let v=0;for(let i=0;i<H;i++){if(R()<.3)v=Math.max(0,Math.min(2,v+(R()<.5?-1:1)));rt.push(v)}v=0;for(let i=0;i<W;i++){if(R()<.3)v=Math.max(0,Math.min(1,v+(R()<.5?-1:1)));bt.push(v)}
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4;
+    if(X>=W-rt[y]||y>=H-bt[X]||y<bt[(X*7)%W]){p[i+3]=0;continue}
+    const ed=Math.min(y,H-1-y,W-1-X-rt[y]);let t=ed<2?3:ed<5?((X+y)%2?2:3):ed<9?2:ed<13?((X+y)%2?1:2):1;
+    if(X<3)t=4;else if(X<6)t=3;else if(X<9)t=(X+y)%2?2:3;else if(X<12)t=Math.min(t,2);
+    
+    for(const [sx,sy,sr,e] of stains){const d=Math.hypot((X-sx)/e,y-sy);if(d<sr&&d>sr-1.5&&(X+y)%2)t=Math.max(t,2);else if(d<sr&&(X+y)%4===0)t=Math.max(t,2)}
+    const c=hexRGB(T[t]);const n=(R()-.5)*8;p[i]=c[0]+n;p[i+1]=c[1]+n;p[i+2]=c[2]+n*.8;p[i+3]=255}
+  fox.forEach(([fx,fy])=>{const i=(fy*W+fx)*4;if(p[i+3]){p[i]=150;p[i+1]=100;p[i+2]=50}});
+  /* costura: linha clara com furos escuros */
+  for(let y=12;y<H-14;y+=22)for(let j=0;j<13;j++){const i=((y+j)*W+5)*4;const c=j===0||j===12?[40,20,8]:j%3===0?[200,186,150]:[239,226,191];p[i]=c[0];p[i+1]=c[1];p[i+2]=c[2];const i2=i+4;p[i2]=90;p[i2+1]=60;p[i2+2]=30}
+  x.putImageData(img,0,0);
+}
+function render(){
+  const c=C[cur];document.documentElement.style.setProperty('--cc',c.c);
+  shellTop($('top'),{sel:cur,fire:12,xp:25,onPick:(k,o,i)=>{cur=i;render();$('table').scrollTop=0},tip:o=>tipx(o==='fire'?'Fogueira acesa: 12 dias seguidos. Vale para todas as classes: cumpriu qualquer uma no dia, ela fica acesa.':'25 XP hoje')});$('gt').textContent='Grimório do '+c.n;
+  document.querySelectorAll('.rib').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  let h=`<h1>Grimório do ${c.n}<small>${tab==='plano'?'Meu plano':tab==='travas'?'Travas · por que não deu':'Resumo · o que os seus checks mostram'}</small></h1><div class="orn"><i></i></div>`;
+  if(tab==='plano')h+=c.plano()+`<button class="edit">Mudar meu plano</button>`;
+  if(tab==='travas'){const mx=Math.max(...c.travas.map(t=>t[1]));
+    h+=`<p class="drop">Nos dias em que não deu, você anotou o porquê. Aqui ficam os motivos, sem julgamento.</p><h2>Últimos 30 dias</h2><div class="bars">${c.travas.map((t,i)=>`<div class="bar ${i===0?'first':''}"><span>${t[0]}</span><span class="t"><i style="width:${t[1]/mx*100}%"></i></span><b>${t[1]}x</b></div>`).join('')}</div>
+    <h2>Suas anotações</h2>${c.notas.map(n=>`<div class="note"><small>${n[0]}</small>${n[1]}</div>`).join('')}`}
+  if(tab==='resumo'){h+=(c.radar?radar(c.radar,c.c):'')+c.resumo()}
+  h+=`<div class="foot">O Grimório só mostra o que você mesmo registrou.</div>`;
+  const pg=$('page');pg.innerHTML=h;
+  paper(pg,cur*7+['plano','travas','resumo'].indexOf(tab)*101+3,c.age);
+}
+document.querySelectorAll('.rib').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+$('page').addEventListener('click',e=>{
+  const sb=e.target.closest('[data-sono]');if(sb){sb.parentNode.querySelectorAll('[data-sono]').forEach(b=>b.setAttribute('aria-pressed',b===sb));return}
+  const nb=e.target.closest('[data-nota]');if(nb){const r=nb.closest('.rate'),v=+nb.dataset.nota;r.querySelectorAll('[data-nota]').forEach(b=>b.setAttribute('aria-pressed',b===nb));r.classList.toggle('low',v<=2);r.querySelector('.thanks').textContent=`Nota ${v} registrada. Ela entra no gráfico do Resumo.`;return}
+  const pb=e.target.closest('[data-pct]');if(pb){const r=pb.closest('.rate'),v=+pb.dataset.pct;r.querySelectorAll('[data-pct]').forEach(b=>b.setAttribute('aria-pressed',b===pb));r.classList.toggle('low',v<=50);r.querySelector('.thanks').textContent=`${v}% registrado${v>=75?' · bônus +1 XP!':''}. Ele entra no gráfico do Resumo.`;return}
+  const rf=e.target.closest('[data-ref]');if(rf){const was=rf.getAttribute('aria-pressed')==='true';rf.parentNode.querySelectorAll('[data-ref]').forEach(b=>b.setAttribute('aria-pressed',b===rf&&!was));druUpd(rf.closest('.dru'));return}
+  const mb=e.target.closest('button[data-ml]');if(mb){const it=mb.closest('.di');it.dataset.ml=Math.max(0,Math.min(3000,+it.dataset.ml+ +mb.dataset.ml));druUpd(mb.closest('.dru'));return}
+  const cn=e.target.closest('[data-cnt]');if(cn){const it=cn.closest('.di'),m=+it.dataset.meta,n=Math.max(0,Math.min(m+4,+it.dataset.n+ +cn.dataset.cnt));it.dataset.n=n;druUpd(cn.closest('.dru'));return}
+    const ct=e.target.closest('[data-contrato]');if(ct){ct.closest('.quest').classList.add('ok');const it=document.querySelector('.dru [data-item="agua"]');if(it){it.dataset.ml=+it.dataset.ml+250;druUpd(it.closest('.dru'))}return}
+  const ch=e.target.closest('[data-chip]');if(ch){ch.setAttribute('aria-pressed',ch.getAttribute('aria-pressed')!=='true');return}
+  const pf=e.target.closest('[data-prof]');if(pf){feiProf=pf.dataset.prof;render();return}
+  const rg=e.target.closest('[data-range]');if(rg){druRange=rg.dataset.range;render();return}
+  const u=e.target.closest('[data-unit]');if(u){magoUnit=u.dataset.unit;render();return}
+  const a=e.target.closest('[data-act="ok"]');if(a){a.closest('.quest').classList.add('ok');return}
+  const li=e.target.closest('.subs li');if(li){const on=!li.classList.contains('on');li.classList.toggle('on',on);li.setAttribute('aria-checked',on);li.querySelector('.bx').textContent=on?'✓':''}
+  if(li&&li.closest('.pratos')){const q=li.closest('.quest'),k=q.querySelectorAll('.pratos li.on').length;q.querySelector('.pcount').textContent=`${k} de 5 pratos${k>=4?' · dia dourado':k>=2?' · dia prateado':''}`;q.querySelector('.pxp').textContent=`+${k*2} XP`}
+});
+$('page').addEventListener('keydown',e=>{const li=e.target.closest('.subs li');if(li&&(e.key===' '||e.key==='Enter')){e.preventDefault();li.click()}});
+let rt,lw=0,lh=0;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{const pg=$('page');if(pg.offsetWidth!==lw||Math.abs(pg.offsetHeight-lh)>4){lw=pg.offsetWidth;lh=pg.offsetHeight;paper(pg,cur*7+['plano','travas','resumo'].indexOf(tab)*101+3,C[cur].age)}},120)}).observe($('page'));
+document.fonts&&document.fonts.ready.then(render);
+render();
+shellNav($('nav'),'grimorio',()=>tipx('Nesta versão só o Grimório está montado.'));
+</script>
+
+<script>window.BGFX={host:"table",src:"img/bg_grimorio.png",crop:4,floor:[214,240],torches:[[12,51],[149,51]],candles:[[24,88]]};
+/* ===== fundo pixel do GPT + tochas animadas (16/12) ===== */
+(function(){
+const CFG=window.BGFX;if(!CFG)return;
+const host=document.getElementById(CFG.host);if(!host)return;
+const cv=document.createElement('canvas');cv.id='bgfx';
+cv.style.cssText='position:absolute;pointer-events:none;z-index:0;image-rendering:pixelated';
+host.parentNode.insertBefore(cv,host);
+if(getComputedStyle(host.parentNode).position==='static')host.parentNode.style.position='relative';
+host.style.background='transparent';host.style.position='relative';host.style.zIndex='1';
+const img=new Image();img.src=CFG.src;
+function torchFlame(f){const c=document.createElement('canvas');c.width=9;c.height=13;const x=c.getContext('2d');
+  const rows=[[[4,0,0],[3,1,4],[3,2,5],[2,3,5],[2,4,6],[1,5,6],[1,6,7],[1,7,7],[1,8,7],[2,9,6],[2,10,6],[3,11,5]],
+              [[5,0,0],[4,1,5],[3,2,5],[3,3,6],[2,4,6],[2,5,7],[1,6,7],[1,7,7],[1,8,7],[2,9,6],[2,10,6],[3,11,5]],
+              [[3,0,0],[3,1,4],[2,2,4],[2,3,5],[1,4,5],[1,5,6],[1,6,7],[1,7,7],[1,8,7],[2,9,6],[2,10,6],[3,11,5]]][f];
+  rows.forEach(([a,y,b])=>{if(!b)b=a;x.fillStyle='#140c06';x.fillRect(a-1,y,1,1);x.fillRect(b+1,y,1,1);x.fillStyle='#e8461a';x.fillRect(a,y,b-a+1,1);
+    if(y>2&&b-a>1){x.fillStyle='#ff9a2a';x.fillRect(a+1,y,b-a-1,1)}if(y>5&&b-a>3){x.fillStyle='#ffd25a';x.fillRect(a+2,y,b-a-3,1)}if(y>7&&y<11&&b-a>4){x.fillStyle='#fff4c8';x.fillRect(a+3,y,b-a-5,1)}});
+  x.fillStyle='#140c06';x.fillRect(rows[0][0],0,1,1);return c}
+const TF=[0,1,2].map(torchFlame);
+function flameF(f){const c=document.createElement('canvas');c.width=5;c.height=7;const x=c.getContext('2d');
+  const P=(col,a)=>{x.fillStyle=col;a.forEach(([X,Y,w,h])=>x.fillRect(X,Y,w||1,h||1))};
+  const S=[[[2,0],[1,1,3,1],[1,2,3,3],[2,5]],[[1,0],[1,1,3,1],[1,2,3,3],[2,5]],[[3,0],[1,1,3,1],[1,2,3,3],[2,5]]][f];
+  P('#140c06',[[0,2,1,3],[4,2,1,3]]);P('#ff7a1a',S);P('#ffd25a',[[2,2,1,3]]);P('#fff4c8',[[2,3,1,1]]);return c}
+const FL=[0,1,2].map(flameF);
+let off=null,base=null,s=1,ox=0,W=0,H=0,emb=[];
+function build(){
+  const r=host.getBoundingClientRect(),pr=host.offsetParent?host.offsetParent.getBoundingClientRect():{left:0,top:0};
+  W=Math.round(r.width);H=Math.round(r.height);if(!W||!H||!img.complete)return;
+  cv.style.left=(host.offsetLeft)+'px';cv.style.top=(host.offsetTop)+'px';cv.style.width=W+'px';cv.style.height=H+'px';
+  const IW=img.width,IH=img.height,crop=CFG.crop||4;
+  s=W/(IW-2*crop);ox=crop;
+  const needH=Math.max(IH,Math.ceil(H/s));
+  base=document.createElement('canvas');base.width=IW;base.height=needH;const b=base.getContext('2d');
+  b.drawImage(img,0,0);
+  // tela mais alta que a imagem: estende o chão repetindo as tábuas
+  const [f0,f1]=CFG.floor;let y=IH;
+  while(y<needH){b.drawImage(img,0,f0,IW,f1-f0,0,y,IW,f1-f0);y+=f1-f0}
+  off=document.createElement('canvas');off.width=IW;off.height=needH;
+  cv.width=W;cv.height=H;
+}
+let t0=performance.now();
+function frame(t){
+  requestAnimationFrame(frame);
+  if(!off){build();if(!off)return}
+  const o=off.getContext('2d');o.drawImage(base,0,0);
+  const k=Math.floor(t/140);
+  // brilho das tochas (oscila)
+  o.globalCompositeOperation='lighter';
+  CFG.torches.forEach(([tx,ty],i)=>{const a=.10+.04*Math.sin(t/170+i*2)+.03*Math.sin(t/61+i);
+    const g=o.createRadialGradient(tx,ty,1,tx,ty,34);g.addColorStop(0,`rgba(255,150,50,${a})`);g.addColorStop(1,'rgba(255,120,40,0)');
+    o.fillStyle=g;o.fillRect(tx-36,ty-36,72,72)});
+  o.globalCompositeOperation='source-over';
+  CFG.torches.forEach(([tx,ty],i)=>o.drawImage(TF[(k+i)%3],tx-4,ty-11));
+  (CFG.candles||[]).forEach(([cx,cy],i)=>{o.globalCompositeOperation='lighter';const g=o.createRadialGradient(cx,cy-3,1,cx,cy-3,16);g.addColorStop(0,`rgba(255,170,60,${.12+.04*Math.sin(t/130+i)})`);g.addColorStop(1,'rgba(255,140,40,0)');o.fillStyle=g;o.fillRect(cx-17,cy-20,34,34);o.globalCompositeOperation='source-over';o.drawImage(FL[(k+i+1)%3],cx-2,cy-6)});
+  // brasas subindo das tochas
+  if(Math.random()<.08){const T=CFG.torches[Math.random()*CFG.torches.length|0];emb.push({x:T[0]+(Math.random()*4-2),y:T[1]-8,v:.15+Math.random()*.2,l:0,m:60+Math.random()*60,d:Math.random()*6})}
+  emb=emb.filter(e=>{e.l++;e.y-=e.v;e.x+=Math.sin((e.l+e.d*20)/14)*.18;const a=1-e.l/e.m;
+    o.fillStyle=a>.5?'#ffd25a':'#e8761a';o.globalAlpha=Math.max(0,a);o.fillRect(Math.round(e.x),Math.round(e.y),1,1);o.globalAlpha=1;return e.l<e.m});
+  const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+  c.drawImage(off,ox,0,off.width-2*ox,H/s,0,0,W,H);
+}
+img.onload=()=>{build()};
+window.addEventListener('resize',()=>{off=null});
+new ResizeObserver(()=>{off=null}).observe(host);
+requestAnimationFrame(frame);
+window.BGFX.scale=()=>s;
+})();
+
+(function(){const T=document.getElementById('table'),S=T.querySelector('.sign'),B=T.querySelector('.book');
+function lay(){const s=T.clientWidth/152;if(!s)return;const pt=parseFloat(getComputedStyle(T).paddingTop)||0;
+  const h=S.offsetHeight;const st=Math.max(0,Math.round(63*s-h/2-pt));S.style.marginTop=st+'px';
+  S.style.marginBottom=Math.max(26,Math.round(104*s-pt-st-h))+'px'}
+lay();window.addEventListener('resize',lay);if(document.fonts)document.fonts.ready.then(lay)})();
+</script>
+<style>/* ícones do rodapé feitos no GPT e pixelizados (16/12) */
+.navgpt{width:36px;height:36px;image-rendering:pixelated;display:block}</style>
+<script>(function(){const K=['heroi','pecas','taverna','grimorio','trofeus'];
+function troca(){const nav=document.querySelector('nav');if(!nav)return;nav.querySelectorAll(':scope>button').forEach((b,i)=>{const c=b.querySelector('canvas');if(!c||!K[i])return;const im=new Image();im.src='img/nav_'+K[i]+'.png';im.alt='';im.className='navgpt';c.replaceWith(im)})}
+troca();const nav=document.querySelector('nav');if(nav)new MutationObserver(troca).observe(nav,{childList:true,subtree:true});})();</script>
+<style>/* brasões das classes feitos no GPT e pixelizados (16/12) */
+.bragpt{width:40px;height:40px;image-rendering:pixelated;display:block}
+#top .bra.off .bragpt{filter:grayscale(1) brightness(.6)}</style>
+<script>(function(){const K=['guerreiro','druida','mago','clerigo','feiticeiro','bardo'];
+function troca(){const t=document.getElementById('top');if(!t)return;t.querySelectorAll('.bra').forEach((b,i)=>{const c=[...b.querySelectorAll(':scope>canvas')].find(x=>!x.classList.contains('lk'));if(!c||!K[i])return;const im=new Image();im.src='img/bra_'+K[i]+'.png';im.alt='';im.className='bragpt';c.replaceWith(im)})}
+troca();const t=document.getElementById('top');if(t)new MutationObserver(troca).observe(t,{childList:true,subtree:true});})();</script>
+</body></html>
