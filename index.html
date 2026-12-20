@@ -63,9 +63,15 @@ html,body{margin:0;height:100%;background:#0c0806;overflow:hidden}
 const F=document.getElementById('tela'),VEU=document.getElementById('veu');
 const TELAS={criacao:'telas/criacao/index.html',heroi:'telas/her/index.html',pecas:'telas/pec/index.html',taverna:'telas/tav/index.html',
   grimorio:'telas/gri/index.html',trofeus:'telas/tro/index.html',forja:'telas/forja/index.html',
-  pergG:'telas/perg-guerreiro/index.html',pergD:'telas/perg-druida/index.html',jurG:'telas/jur-guerreiro/index.html',jurD:'telas/jur-druida/index.html'};
+};
+const CLS6=MOTOR.CLASSES,DIR={guerreiro:'guerreiro',druida:'druida',mago:'mago',clerigo:'clerigo',feiticeiro:'arqueiro',bardo:'bardo'};
+CLS6.forEach(c=>{TELAS['perg_'+c]=`telas/perg-${DIR[c]}/index.html`;TELAS['jur_'+c]=`telas/jur-${DIR[c]}/index.html`});
 const NAV=['heroi','pecas','taverna','grimorio','trofeus'];
-const IDX={guerreiro:0,druida:1},COD={guerreiro:'g',druida:'d'},NOME={guerreiro:'Guerreiro',druida:'Druida'};
+const IDX={guerreiro:0,druida:1,mago:2,clerigo:3,feiticeiro:4,bardo:5},COD={guerreiro:'g',druida:'d',mago:'m',clerigo:'c',feiticeiro:'a',bardo:'b'},
+  NOME={guerreiro:'Guerreiro',druida:'Druida',mago:'Mago',clerigo:'Clérigo',feiticeiro:'Arqueiro',bardo:'Bardo'};
+const TAB={guerreiro:CG,druida:CD,mago:CM,clerigo:CC,feiticeiro:CA,bardo:CB};
+const primeira=()=>M.D.escolhidas[0]||'guerreiro';
+const abertas=()=>CLS6.filter(c=>M.D.abertas[c]);
 const M=MOTOR;let atual=null,param={};
 const S={get cls(){return M.D.cls},set cls(v){M.D.cls=v;M.salva()}};
 
@@ -76,12 +82,12 @@ F.addEventListener('load',()=>{try{liga(atual)}catch(e){console.error('erro ao l
 /* onde a pessoa entra ao abrir o app */
 function inicio(){const D=M.D;
   if(!D.criado)return go('criacao');
-  if(!D.abertas.guerreiro)return go('pergG');
+  if(!D.abertas[primeira()])return go('perg_'+primeira());
   if(param.forja)return;
   go('heroi')}
 /* virou o dia com o app aberto: volta para o Herói com tudo zerado */
 let diaAberto=M.hoje();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&M.hoje()!==diaAberto){diaAberto=M.hoje();if(M.D.criado&&M.D.abertas.guerreiro)go(atual==='taverna'?'taverna':'heroi')}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&M.hoje()!==diaAberto){diaAberto=M.hoje();if(M.D.criado&&M.D.abertas[primeira()])go(atual==='taverna'?'taverna':'heroi')}});
 
 /* --- valores que as telas pedem ao abrir (fogueira, faixa da classe, XP do dia) --- */
 window.PROTO={pronto:true,
@@ -90,16 +96,18 @@ window.PROTO={pronto:true,
 
 /* --- peças comuns a todas as telas --- */
 function css(d,t){const s=d.createElement('style');s.textContent=t;d.head.appendChild(s)}
-const ESCONDE='.teste,.test{display:none!important}#top .bra.pxoff{filter:grayscale(1) brightness(.55)}';
+const ESCONDE='.teste,.test{display:none!important}#top .bra .lk{display:none!important}#top .bra.off .bragpt{filter:none!important}#top .bra.pxoff{filter:grayscale(1) brightness(.55)}#top .bra.pxoff .bragpt{filter:grayscale(1) brightness(.6)!important}';
 function arrumaFogo(d){const n=String(M.fogo()),l=`Fogueira: ${n} dias seguidos, vale para todas as classes`;d.querySelectorAll('.fogo .n').forEach(e=>{if(e.textContent!==n)e.textContent=n});d.querySelectorAll('.fogo').forEach(x=>{if(x.getAttribute('aria-label')!==l)x.setAttribute('aria-label',l)})}
 function brasoes(w,d,ao){
-  const marca=()=>{d.querySelectorAll('#top .bra').forEach((b,i)=>{{const v=i>1||(i===1&&!M.D.abertas.druida);if(b.classList.contains('pxoff')!==v)b.classList.toggle('pxoff',v)}});arrumaFogo(d)};marca();
+  /* apagado = classe ainda não aberta e não escolhida na Criação; no pré-beta todas podem ser abertas */
+  const marca=()=>{d.querySelectorAll('#top .bra').forEach((b,i)=>{const c=CLS6[i];const v=!M.D.abertas[c]&&!M.D.escolhidas.includes(c);
+    if(b.classList.contains('off'))b.classList.remove('off');if(b.classList.contains('pxoff')!==v)b.classList.toggle('pxoff',v)});arrumaFogo(d)};marca();
   new MutationObserver(marca).observe(d.getElementById('top'),{childList:true,subtree:true});
   d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#top .bra');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
     const i=[...d.querySelectorAll('#top .bra')].indexOf(b);
-    if(i>1){toast('Neste teste, só o Guerreiro e o Druida estão abertos.');return}
-    if(i===1&&!M.D.abertas.druida){go('pergD');return}
-    S.cls=i===0?'guerreiro':'druida';ao(i)},true);}
+    const c=CLS6[i];if(!c)return;
+    if(!M.D.abertas[c]){go('perg_'+c);return}
+    S.cls=c;ao(i)},true);}
 function rodape(w,d,aqui){
   d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('nav button');if(!b)return;
     const i=[...b.parentNode.querySelectorAll('button')].indexOf(b);const alvo=NAV[i];e.stopImmediatePropagation();e.preventDefault();
@@ -131,18 +139,23 @@ const CSS_TAV=`.dr{grid-column:1/-1;display:flex;flex-direction:column;gap:9px;m
 .sbtn.nd{background:#5a4a3a padding-box}`;
 
 function montaDados(w){const D=w.eval('DATA'),h=M.hoje(),fds=M.fimDeSemana(h),g=M.missaoGuerreiro(h),pd=M.D.plano.druida||{ml:2000};
-  Object.assign(D.guerreiro,{t:'Missão Principal',kind:'std',m:g.m,r:g.r,rx:6,c:M.contrato('guerreiro',h),s:fds?M.prova('guerreiro',h):''});
-  Object.assign(D.druida,{t:'Diário do Druida',kind:'check',m:`Água (${M.fmt(pd.ml)} ml), refeições, frutas e verduras`,c:M.contrato('druida',h),s:fds?M.prova('druida',h):''});
+  const cs=c=>({c:M.contrato(c,h),s:fds?M.prova(c,h):''});
+  Object.assign(D.guerreiro,{t:'Missão Principal',kind:'std',m:g.m,r:g.r,rx:6},cs('guerreiro'));
+  Object.assign(D.druida,{t:'Diário do Druida',kind:'check',m:`Água (${M.fmt(pd.ml)} ml), refeições, frutas e verduras`},cs('druida'));
+  const mg=M.missaoMago(h);Object.assign(D.mago,{t:'Missão Principal',kind:mg.estudo?'std':'read',m:mg.m,r:mg.r,rx:6},cs('mago'));
+  Object.assign(D.clerigo,{t:'Ritual da Manhã',kind:'check',m:'Como foram os 5 pratos de ontem?',items:M.itensClerigo(),xpi:2,mood:true},cs('clerigo'));
+  const aq=M.missaoArqueiro(h);Object.assign(D.feiticeiro,{t:'Flecha do Dia',kind:'std',m:aq.m,r:'',cl:'Flecha Extra',cx:3,extra:aq.anel?{anel:aq.anel}:null},cs('feiticeiro'));
+  const bd=M.missaoBardo(h);Object.assign(D.bardo,{t:'Canção do Dia',kind:'std',m:bd.m,r:bd.r,rx:3,extra:bd.quem?{quem:bd.quem}:null},cs('bardo'));
   return fds}
 function estado(id){const r=M.reg(id);if(!r)return null;if(r.none)return {none:true};return {gold:!!r.gold}}
 
 function ligaTaverna(w,d){css(d,CSS_TAV);const $=id=>d.getElementById(id);
-  const ativas=['guerreiro'].concat(M.D.abertas.druida?['druida']:[]);
-  w.eval(`active=()=>parent.ATIVAS.slice()`);window.ATIVAS=ativas.slice().reverse().sort((a,b)=>a===M.D.cls?-1:b===M.D.cls?1:0);
+  const ativas=abertas();
+  w.eval(`active=()=>parent.ATIVAS.slice()`);window.ATIVAS=ativas.slice().sort((a,b)=>a===M.D.cls?-1:b===M.D.cls?1:0);
   const fds=montaDados(w);w.eval(`weekend=${fds}`);const DONE=w.eval('done');
   /* recupera o que já foi feito hoje */
   Object.keys(DONE).forEach(k=>delete DONE[k]);
-  ['guerreiro','druida'].forEach(c=>['_m','_c','_s'].forEach(s=>{const st=estado(c+s);if(st)DONE[c+s]=st}));
+  CLS6.forEach(c=>['_m','_c','_s'].forEach(s=>{const st=estado(c+s);if(st)DONE[c+s]=st}));
   w.eval(`xpToday=${M.xpHoje()}`);w.buildBoard();
   const sd=$('signD');if(sd)sd.textContent=DIAS_NOME[M.semana(M.hoje())]+(fds?' · Prova de Fogo no quadro':'');
   w.updSign=(f=>function(){f();const e=d.getElementById('signD');if(e)e.textContent=DIAS_NOME[M.semana(M.hoje())]+(w.eval('weekend')?' · Prova de Fogo no quadro':'')})(w.updSign);
@@ -150,10 +163,15 @@ function ligaTaverna(w,d){css(d,CSS_TAV);const $=id=>d.getElementById(id);
 
   /* guarda cada check no celular */
   const fin=w.finish;
-  w.finish=function(k,xp){const cur=w.eval('cur');if(!cur)return;const {id,kind,k:cls}=cur;fin(k,xp);
+  w.finish=function(k,xp){const cur=w.eval('cur');if(!cur)return;const {id,kind,k:cls}=cur;
+    const mood=d.querySelector('#dlg .mood button[aria-pressed="true"]');const marcados=[...d.querySelectorAll('#dlg .chk input')].map(i=>i.checked);
+    fin(k,xp);
     const st=DONE[id]||{};const D=w.eval('DATA')[cls];
-    const ganho=xp||(kind!=='main'?5:k==='main'?10:(D.rx||6));
-    const r=M.registra(id,{gold:!!st.gold,none:!!st.none,xp:ganho,tipo:k});
+    const ganho=xp||(kind!=='main'?(kind==='contract'&&D.cx||5):k==='main'?10:(D.rx||6));
+    const info={gold:!!st.gold,none:!!st.none,xp:ganho,tipo:k};
+    if(kind==='main'){if(D.extra)Object.assign(info,D.extra);if(mood)info.acordou=+mood.dataset.m;if(marcados.length)info.itens=marcados}
+    const r=M.registra(id,info);
+    if(cls==='clerigo'&&info.acordou!=null)cvv(w);
     w.eval(`xpToday=${M.xpHoje()}`);w.updSign();arrumaFogo(d);
     if(cls==='guerreiro'&&kind==='main'&&M.treinoHoje())setTimeout(()=>notaTreino(w,d,id,r),900);
     else if(r.novaPeca)setTimeout(()=>forja(cls),1500)};
@@ -163,8 +181,14 @@ function ligaTaverna(w,d){css(d,CSS_TAV);const $=id=>d.getElementById(id);
   w.openDlg=function(k,kind){
     if(k==='druida'&&kind==='main')return dlgDruida(w,d);
     abre(k,kind);
-    if(kind==='main'&&!DONE[k+'_m'])botaoNaoDeu(w,d,k)};
+    if(kind==='main'&&!DONE[k+'_m']){botaoNaoDeu(w,d,k);
+      /* Mago em dia de leitura: também tem a Resistência (metade do tempo) */
+      const D=w.eval('DATA')[k];if(D.kind==='read'&&D.r){const a=d.querySelector('#dlg .acts'),b=d.createElement('button');b.className='sbtn silver';b.innerHTML=`Fiz a Resistência <small>+${D.rx} XP</small>`;
+        a.insertBefore(b,a.querySelector('.nd'));b.onclick=()=>w.finish('res')}}};
 }
+/* Clérigo: se a pessoa acorda mal muitos dias, um aviso discreto do CVV */
+function cvv(w){let n=0;for(let i=0;i<7;i++){const r=M.reg('clerigo_m',M.soma(M.hoje(),-i));if(r&&r.acordou!=null&&r.acordou<=1)n++}
+  if(n>=3&&M.D.cvvVisto!==M.hoje()){M.D.cvvVisto=M.hoje();M.salva();setTimeout(()=>w.showTip('Tem acordado mal vários dias. Se precisar conversar, o CVV atende de graça no 188, 24 horas.'),1800)}}
 function botaoNaoDeu(w,d,cls){const a=d.querySelector('#dlg .acts');if(!a)return;const b=d.createElement('button');b.className='sbtn nd';b.innerHTML='Hoje não deu <small>anotar no Grimório</small>';
   a.insertBefore(b,a.querySelector('.back'));b.onclick=()=>naoDeu(w,d,cls)}
 function naoDeu(w,d,cls,depois){const $=id=>d.getElementById(id);
@@ -226,13 +250,13 @@ function dlgDruida(w,d){const $=id=>d.getElementById(id),id='druida_m',pd=M.D.pl
 /* ---------- Forja: peça nova ---------- */
 let forjaCls='guerreiro';
 function forja(cls){forjaCls=cls;go('forja')}
-function ligaForja(w,d){const cls=forjaCls,p=M.progresso(cls),T=cls==='guerreiro'?CG:CD;
+function ligaForja(w,d){const cls=forjaCls,p=M.progresso(cls),T=TAB[cls];
   /* peça que acabou de ser ganha */
   let n=p.pecas,ci=Math.floor((n-1)/5),pi=(n-1)%5;const C=T[ci];
   const ordem=[0,1,2,3,4];
   const PC=w.eval('PIECES');PC.length=0;ordem.forEach(i=>PC.push({n:C.pecas[i],img:'../her/img/'+C.ic+'.webp',xp:C.xp[i],i}));
   w.slotIcon=function(i){const im=d.createElement('img');im.src=PC[i].img;im.alt='';im.style.objectFit='cover';im.style.objectPosition=(i*25)+'% 50%';return im};
-    const dias=Math.max(1,Math.round(C.xp[pi]/(cls==='guerreiro'?14:9)));const DI=w.eval('DIAS');for(let i=0;i<5;i++)DI[i]=dias;
+    const dias=Math.max(1,Math.round(C.xp[pi]/(cls==='guerreiro'?14:10)));const DI=w.eval('DIAS');for(let i=0;i<5;i++)DI[i]=dias;
   w.eval(`got=${pi}`);w.drawSlots();
   const lbl=d.getElementById('slbl');if(lbl)lbl.textContent=`Conjunto ${C.n} · ${C.nome} · ${pi} de 5 peças`;
   w.drawSlots=(f=>function(ch){f(ch);const l=d.getElementById('slbl');if(l)l.textContent=`Conjunto ${C.n} · ${C.nome} · ${w.eval('got')} de 5 peças`})(w.drawSlots);
@@ -264,18 +288,37 @@ function ligaGrimorio(w,d){const C=w.eval('C'),days=w.eval('days'),rows=w.eval('
     return `<h2>Os seus últimos dias</h2><div class="mirror"><p>Nos últimos 7 dias você cumpriu <b>${feitos7} de 7</b> (${our} dourados, ${prat} prateados).</p><p>Nos últimos 30 dias: <b>${f30} dias</b>.</p>
     <p>Dias seguidos agora: <b>${M.seq(cls)}</b> · recorde: <b>${M.recorde(cls)}</b> · total: <b>${M.total(cls)}</b>.</p>${media?`<p>Nota média dos treinos: <b>${media}</b> (${notas.length} ${notas.length>1?'treinos':'treino'}).</p>`:''}</div>
     <p class="cap">O Resumo cresce conforme você registra. Em poucas semanas ele começa a mostrar padrões.</p>`};
-  const g=C.find(c=>c.k==='guerreiro'),dr=C.find(c=>c.k==='druida');
-  const tg=travasDe('guerreiro'),td=travasDe('druida');
-  Object.assign(g,{plano:planoG,travas:tg.arr,notas:tg.notas,resumo:resumoDe('guerreiro'),radar:null});
-  Object.assign(dr,{plano:planoD,travas:td.arr,notas:td.notas,resumo:resumoDe('druida'),radar:null});
+  const nada='<p class="cap">Esta classe ainda não foi aberta. Toque no brasão dela, lá em cima, para ler o pergaminho e montar o seu plano.</p>';
+  const fim='<p class="cap">Os checks do dia ficam no quadro da Taverna.</p>';
+  const planoM=()=>{const p=M.D.plano.mago||{};const l=(p.livros||[]).filter(x=>x&&x.trim());
+    return `<p class="drop">Ler por prazer e estudar por dever. As duas coisas moram aqui.</p><h2>Leitura</h2>${rows([['Livro atual',p.semLivro||!l.length?'ainda não escolhido':esc(l.join(' · '))],['Meta',(p.minL||15)+' minutos por dia']])}
+    <h2>Estudo</h2>${rows([['O que estuda',p.semEst||!(p.estudo||'').trim()?'ainda não escolhido':esc(p.estudo)],['Meta',`${(p.dias||[]).length} dias por semana, ${p.minE||30} min`]])}${days(p.dias||[])}
+    <p style="font-size:14px">Nos dias de estudo, a Missão Principal é estudar. Nos outros, é ler.</p>${fim}`};
+  const planoC=()=>`<p class="drop">O prato mais importante para equilibrar é você. Toda manhã, um ritual rápido sobre o dia de ontem.</p>
+    <h2>Seus 5 pratos</h2>${rows(M.itensClerigo().map(t=>{const i=t.indexOf(':');return i>0?[t.slice(0,i),t.slice(i+1).trim()]:[t,'']}))}
+    ${rows([['Ritual da Manhã',M.hora((M.D.plano.clerigo||{}).rit!=null?M.D.plano.clerigo.rit:420)]])}
+    <p class="cap">4 ou 5 pratos = dia dourado. 2 ou 3 = dia prateado, a Fogueira continua acesa.</p>${fim}`;
+  const planoA=()=>{const p=M.D.plano.feiticeiro||{};const subs=(p.subs||[]).filter(x=>(x[0]||'').trim());const pf=['Trabalho por conta','Contratado(a)','Buscando trabalho'][p.pf];
+    return `<p class="drop">Cada Flecha do Dia acerta um anel do alvo. Uma a uma, elas chegam ao centro: o Grande Alvo.</p>
+    <h2>Grande Alvo</h2><p style="font-size:20px;margin:0;text-align:center">“${p.unk||!(p.ga||'').trim()?'Ainda não sei':esc(p.ga)}”</p>
+    ${subs.length?`<h2>Anéis do alvo</h2>${rows(subs.map(x=>[esc(x[0]),x[1]?'fecha com '+x[1]+' no total':'uma vez']))}`:''}
+    ${rows([['Momento',pf||'—'],['Meta da semana',(p.meta||5)+' flechas']])}${fim}`};
+  const planoB=()=>{const b=M.missaoBardo();const c=b.circ||[];
+    return `<p class="drop">Uma canção por dia para quem você escolheu cuidar.</p><h2>Canção de hoje</h2><p style="text-align:center">${esc(b.m)}</p>
+    <h2>Seu Círculo</h2>${rows(c.length?c.map(x=>{let ult=null;Object.keys(M.D.dias).sort().forEach(k=>{const r=M.D.dias[k].bardo_m;if(r&&r.quem===x.n&&!r.none)ult=k});
+      const dd=ult?Math.round((M.deChave(M.hoje())-M.deChave(ult))/864e5):null;return [esc(x.n)+(x.l?' · '+x.l.toLowerCase():''),dd==null?'ainda sem gesto':dd===0?'gesto hoje':'gesto há '+dd+(dd>1?' dias':' dia')]}):[['Ninguém ainda','—']])}
+    <p style="font-size:14px">Até 5 pessoas. A Canção do Dia vai para quem está há mais tempo sem gesto.</p>${fim}`};
+  const PL={guerreiro:planoG,druida:planoD,mago:planoM,clerigo:planoC,feiticeiro:planoA,bardo:planoB};
+  C.forEach(c=>{if(!PL[c.k])return;const t=travasDe(c.k);
+    Object.assign(c,{plano:()=>M.D.abertas[c.k]?PL[c.k]():nada,travas:t.arr,notas:t.notas,resumo:resumoDe(c.k),radar:null})});
   d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.edit');if(!b)return;e.stopImmediatePropagation();
-    const cls=C[w.eval('cur')].k;go(cls==='druida'?'jurD':'jurG',{volta:'grimorio'})},true);
+    const cls=C[w.eval('cur')].k;go('jur_'+cls,{volta:'grimorio'})},true);
   w.render()}
 
 /* ---------- Troféus ---------- */
 function ligaTrofeus(w,d){const FOG=w.eval('FOG'),TOT=w.eval('TOT');
-  w.eval('C').forEach(c=>{const cls={Guerreiro:'guerreiro',Druida:'druida'}[c.n];if(!cls)return;
-    const rec=M.recorde(cls),tot=M.total(cls),p=M.progresso(cls);
+  w.eval('C').forEach(c=>{const cls={Guerreiro:'guerreiro',Druida:'druida',Mago:'mago','Clérigo':'clerigo',Arqueiro:'feiticeiro',Bardo:'bardo'}[c.n];if(!cls)return;
+    const sem=c.weeks?7:1,rec=Math.floor(M.recorde(cls)/sem),tot=Math.floor(M.total(cls)/sem),p=M.progresso(cls);
     const nF=FOG.filter(x=>rec>=x).length,nT=TOT.filter(x=>tot>=x).length;
     c.sets=[Math.floor(p.pecas/5),Math.floor(p.pecas/5)];c.fog=[nF,nF];c.mk=[0,0];c.nTot=nT;
     c.dSeg=M.datasMarco(cls,FOG,'seg').map(k=>k?M.curta(k).split(', ')[1]:null);c.dTot=M.datasMarco(cls,TOT,'tot').map(k=>k?M.curta(k).split(', ')[1]:null)});
@@ -283,8 +326,9 @@ function ligaTrofeus(w,d){const FOG=w.eval('FOG'),TOT=w.eval('TOT');
 
 /* ---------- Peças ---------- */
 function ligaPecas(w,d){
-  w.eval('C').forEach(c=>{if(!(c.k in COD))return;const p=M.progresso(c.k),T=c.k==='guerreiro'?CG:CD,cj=T[p.conj];
-    c.got=p.got;c.xp=p.into;c.lv=p.conj+1;c.t=cj.nome;c.W=cj.xp.slice();c.p=c.p.map((x,i)=>[cj.pecas[i],x[1]]);
+  w.eval('C').forEach(c=>{if(!(c.k in COD))return;const p=M.progresso(c.k),T=TAB[c.k],cj=T[p.conj];
+    /* nível = conjuntos completos; quem começa é Aldeão, nível 0 */
+    c.got=p.got;c.xp=p.into;c.lv=p.conj;c.t=p.conj?T[p.conj-1].nome:'Aldeão';c.W=cj.xp.slice();c.p=c.p.map((x,i)=>[cj.pecas[i],x[1]]);
     if(!c.setsOrig)c.setsOrig=c.sets.slice();c.sets=c.setsOrig.slice(p.conj).concat(c.setsOrig.slice(0,p.conj))});
   w.render=(f=>function(){const c=w.eval('C[cur]');if(c.W){w.eval(`W=${JSON.stringify(c.W)};WT=${c.W.reduce((a,b)=>a+b,0)}`)}f();arrumaFogo(d)})(w.render)}
 
@@ -292,34 +336,34 @@ function liga(nome){const w=F.contentWindow,d=F.contentDocument;css(d,ESCONDE);
   w.alert=()=>{};arrumaFogo(d);
   switch(nome){
   case 'criacao':
-    /* a peneira sempre sugere Guerreiro e Druida, as duas classes abertas no pré-beta */
-    w.eval(`sieve=(o=>()=>{const s=o();s.top=['guerreiro','druida'];return s})(sieve)`);
-    d.getElementById('ok').onclick=()=>{const sel=w.eval('SEL.slice().sort().join()');
-      if(sel!=='druida,guerreiro'){w.eval(`say('Nesta versão de teste, só os caminhos do <b>Guerreiro</b> e do <b>Druida</b> estão abertos. Escolha esses dois.')`);return}
-      w.eval(`say('Então está decidido: <b>Guerreiro</b> e <b>Druida</b>. Vamos ver o seu herói.')`);
-      M.D.criado=M.hoje();M.D.inicio=M.D.inicio||M.hoje();S.cls='guerreiro';M.salva();setTimeout(()=>go('heroi',{tour:true}),1400)};
+    /* a pessoa escolhe 2 caminhos quaisquer; a 1ª escolhida abre primeiro, a 2ª abre ao tocar no brasão */
+    d.getElementById('ok').onclick=()=>{const sel=w.eval('SEL.slice()');if(sel.length!==2)return;
+      w.eval(`say('Então está decidido: <b>${NOME[sel[0]]}</b> e <b>${NOME[sel[1]]}</b>. Vamos ver o seu herói.')`);
+      M.D.escolhidas=sel;M.D.criado=M.hoje();M.D.inicio=M.D.inicio||M.hoje();S.cls=sel[0];M.salva();setTimeout(()=>go('heroi',{tour:true}),1400)};
     break;
   case 'heroi':{
     heroiSet(w,S.cls,param.revela);
     brasoes(w,d,i=>heroiSet(w,S.cls));
     rodape(w,d,'heroi');
     if(param.tour&&!M.D.tour){M.D.tour=true;M.salva();setTimeout(()=>{d.getElementById('bTour').click();
-      const T=d.getElementById('tour');new MutationObserver(()=>{if(!T.classList.contains('on')&&atual==='heroi'&&!M.D.abertas.guerreiro)go('pergG')}).observe(T,{attributes:true,attributeFilter:['class']})},900)}
-    else if(!M.D.abertas.guerreiro)setTimeout(()=>go('pergG'),600);
+      const T=d.getElementById('tour');new MutationObserver(()=>{if(!T.classList.contains('on')&&atual==='heroi'&&!M.D.abertas[primeira()])go('perg_'+primeira())}).observe(T,{attributes:true,attributeFilter:['class']})},900)}
+    else if(!M.D.abertas[primeira()])setTimeout(()=>go('perg_'+primeira()),600);
     break;}
-  case 'pergG': case 'pergD':{
+  default:
+  if(nome.startsWith('perg_')){
     const px=d.getElementById('px'),orig=px.onclick;
-    px.onclick=e=>{if(w.eval('pag<PAGS.length-1'))orig.call(px,e);else{try{w.SFX&&w.SFX.abre()}catch(_){};go(nome==='pergG'?'jurG':'jurD')}};
-    break;}
-  case 'jurG': case 'jurD':{
-    const cls=nome==='jurD'?'druida':'guerreiro',volta=param.volta;
+    px.onclick=e=>{if(w.eval('pag<PAGS.length-1'))orig.call(px,e);else{try{w.SFX&&w.SFX.abre()}catch(_){};go('jur_'+nome.slice(5))}};
+    break}
+  if(nome.startsWith('jur_')){
+    const cls=nome.slice(4),volta=param.volta;
     d.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pronto')){e.stopImmediatePropagation();e.preventDefault();
       const st=JSON.parse(JSON.stringify(w.eval('st')));delete st.agua;M.D.plano[cls]=st;M.D.abertas[cls]=true;S.cls=cls;M.salva();
       go(volta||'heroi')}},true);
-    break;}
+    break}
+  break;
   case 'taverna':
     ligaTaverna(w,d);
-    brasoes(w,d,i=>{const c=d.getElementById('c_'+(i===0?'guerreiro':'druida'));c&&c.scrollIntoView({behavior:'smooth',block:'start'})});
+    brasoes(w,d,i=>{const c=d.getElementById('c_'+CLS6[i]);c&&c.scrollIntoView({behavior:'smooth',block:'start'})});
     rodape(w,d,'taverna');
     break;
   case 'pecas':
