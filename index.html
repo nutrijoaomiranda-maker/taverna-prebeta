@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Taverna</title>
+<title>Tempério</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
@@ -28,7 +28,7 @@ html,body{margin:0;height:100%;background:#0c0806;overflow:hidden}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Taverna">
+<meta name="apple-mobile-web-app-title" content="Tempério">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
@@ -402,7 +402,7 @@ const DENTRO=/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|musical_ly|Linke
 const SAFARI_IOS=IOS&&/Safari/.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(UA);
 let pedido=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;if(ANDROID)porta()});
-addEventListener('appinstalled',()=>{pedido=null;portaMsg('<h2>Pronto!</h2><p>O app foi instalado. Agora feche esta página e abra pelo <b>ícone da caneca</b> na tela do seu celular.</p>')});
+addEventListener('appinstalled',()=>{pedido=null;portaMsg('<h2>Pronto!</h2><p>O app foi instalado. Agora feche esta página e abra pelo <b>ícone do Tempério</b> na tela do seu celular.</p>')});
 const TOPO='<img class="ic" src="icon-192.png" alt=""><h2>Instale para jogar</h2><p>Este app só funciona instalado na tela do seu celular, como um app de verdade. Leva 10 segundos.</p>';
 function copia(){const l=location.href.split('?')[0];(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Link copiado!'),()=>prompt('Copie o link:',l))}
 function portaMsg(h){const P=document.getElementById('porta');document.getElementById('portaTxt').innerHTML=h;P.classList.add('on')}
@@ -413,9 +413,9 @@ function porta(){let h=TOPO;
   else if(IOS&&!SAFARI_IOS){h+='<p>No iPhone, a instalação funciona melhor pelo <b>Safari</b>.</p><ol><li>Copie o link abaixo.</li><li>Abra o <b>Safari</b> e cole na barra de endereço.</li></ol><button class="bt" onclick="copia()">Copiar o link</button>'}
   else if(IOS){h+='<ol><li>Toque no botão <b>Compartilhar</b> <span class="ico"><svg width="16" height="18" viewBox="0 0 16 18" style="vertical-align:-3px" fill="none" stroke="#f0e6cc" stroke-width="2"><path d="M8 12V1M4 5l4-4 4 4"/><path d="M5 8H2v9h12V8h-3"/></svg></span> (o quadradinho com a seta para cima, na barra do Safari).</li>'+
     '<li>Role para baixo e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>, no canto de cima.</li>'+
-    '<li>Feche o Safari e abra pelo <b>ícone da caneca</b> na sua tela.</li></ol><p class="mini">Não achou o botão? Toque uma vez na barra de endereço lá embaixo para ela aparecer.</p>'}
-  else if(ANDROID){h+=pedido?'<button class="bt" id="bInst">Instalar o app</button><p class="mini">Depois de instalar, abra pelo ícone da caneca na sua tela.</p>':
-    '<ol><li>Toque nos <b>três pontinhos</b> <span class="ico">⋮</span> no canto de cima do Chrome.</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li><li>Confirme e abra pelo <b>ícone da caneca</b> na sua tela.</li></ol>'}
+    '<li>Feche o Safari e abra pelo <b>ícone do Tempério</b> na sua tela.</li></ol><p class="mini">Não achou o botão? Toque uma vez na barra de endereço lá embaixo para ela aparecer.</p>'}
+  else if(ANDROID){h+=pedido?'<button class="bt" id="bInst">Instalar o app</button><p class="mini">Depois de instalar, abra pelo ícone do Tempério na sua tela.</p>':
+    '<ol><li>Toque nos <b>três pontinhos</b> <span class="ico">⋮</span> no canto de cima do Chrome.</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li><li>Confirme e abra pelo <b>ícone do Tempério</b> na sua tela.</li></ol>'}
   else{h+='<p>Abra este link <b>no seu celular</b> para instalar:</p><p style="word-break:break-all"><b>'+location.href.split('?')[0]+'</b></p><button class="bt" onclick="copia()">Copiar o link</button>'}
   portaMsg(h);
   const b=document.getElementById('bInst');if(b)b.onclick=async()=>{if(!pedido)return;pedido.prompt();const r=await pedido.userChoice;pedido=null;if(r.outcome!=='accepted')porta()}}
